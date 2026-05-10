@@ -25,7 +25,7 @@ function requireAdmin(req: Request, res: Response, next: NextFunction): void {
 router.post("/login", (req, res) => {
   const { email = "", password = "" } = req.body ?? {};
   const result = adminLogin(String(email), String(password));
-  if (!result.ok) { res.status(401).json({ error: result.error }); return; }
+  if (result.ok === false) { res.status(401).json({ error: result.error }); return; }
   res.json({ token: result.token, admin: result.admin });
 });
 
@@ -72,12 +72,12 @@ router.post("/categories",     requireAdmin, (req, res) => {
   res.status(201).json({ category: createCategory({ name: String(name).trim(), icon: String(icon || "🍽") }) });
 });
 router.put("/categories/:id",  requireAdmin, (req, res) => {
-  const c = updateCategory(req.params.id, req.body ?? {});
+  const c = updateCategory(String(req.params.id), req.body ?? {});
   if (!c) { res.status(404).json({ error: "Not found" }); return; }
   res.json({ category: c });
 });
 router.delete("/categories/:id", requireAdmin, (req, res) => {
-  if (!deleteCategory(req.params.id)) { res.status(404).json({ error: "Not found" }); return; }
+  if (!deleteCategory(String(req.params.id))) { res.status(404).json({ error: "Not found" }); return; }
   res.json({ ok: true });
 });
 
@@ -99,12 +99,12 @@ router.post("/menu",    requireAdmin, (req, res) => {
   }) });
 });
 router.put("/menu/:id",    requireAdmin, (req, res) => {
-  const item = updateMenuItem(req.params.id, req.body ?? {});
+  const item = updateMenuItem(String(req.params.id), req.body ?? {});
   if (!item) { res.status(404).json({ error: "Not found" }); return; }
   res.json({ item });
 });
 router.delete("/menu/:id", requireAdmin, (req, res) => {
-  if (!deleteMenuItem(req.params.id)) { res.status(404).json({ error: "Not found" }); return; }
+  if (!deleteMenuItem(String(req.params.id))) { res.status(404).json({ error: "Not found" }); return; }
   res.json({ ok: true });
 });
 
@@ -120,7 +120,7 @@ router.put("/inventory/:id", requireAdmin, (req, res) => {
   const patch: { stock?: number; isAvailable?: boolean } = {};
   if (stock !== undefined) patch.stock = Number(stock);
   if (isAvailable !== undefined) patch.isAvailable = Boolean(isAvailable);
-  const item = updateMenuItem(req.params.id, patch);
+  const item = updateMenuItem(String(req.params.id), patch);
   if (!item) { res.status(404).json({ error: "Not found" }); return; }
   res.json({ item });
 });
@@ -128,17 +128,20 @@ router.put("/inventory/:id", requireAdmin, (req, res) => {
 // ── Orders / Transactions ────────────────────────────────────────────
 router.get("/orders", requireAdmin, (req, res) => {
   let orders = getAllOrders();
-  if (req.query.status) orders = orders.filter(o => o.status === req.query.status);
+  if (req.query.status) {
+    const status = String(req.query.status);
+    orders = orders.filter(o => o.status === status);
+  }
   if (req.query.limit)  orders = orders.slice(0, Number(req.query.limit));
   res.json({ orders });
 });
 router.get("/orders/:id", requireAdmin, (req, res) => {
-  const o = getOrder(req.params.id);
+  const o = getOrder(String(req.params.id));
   if (!o) { res.status(404).json({ error: "Not found" }); return; }
   res.json({ order: o });
 });
 router.put("/orders/:id/status", requireAdmin, (req, res) => {
-  const o = getOrder(req.params.id);
+  const o = getOrder(String(req.params.id));
   if (!o) { res.status(404).json({ error: "Not found" }); return; }
   const valid = ["confirmed","preparing","on_the_way","delivered"];
   if (!valid.includes(req.body?.status)) { res.status(400).json({ error: "Invalid status" }); return; }
@@ -150,7 +153,7 @@ router.put("/orders/:id/status", requireAdmin, (req, res) => {
 // ── Users ────────────────────────────────────────────────────────────
 router.get("/users", requireAdmin, (_req, res) => res.json({ users: getAllUsers() }));
 router.put("/users/:id/toggle", requireAdmin, (req, res) => {
-  const u = toggleUserActive(req.params.id);
+  const u = toggleUserActive(String(req.params.id));
   if (!u) { res.status(404).json({ error: "Not found" }); return; }
   res.json({ ok: true, active: u.active });
 });
@@ -158,7 +161,7 @@ router.put("/users/:id/toggle", requireAdmin, (req, res) => {
 // ── Messages ─────────────────────────────────────────────────────────
 router.get("/messages", requireAdmin, (_req, res) => res.json({ messages: getContactMessages() }));
 router.put("/messages/:id/read", requireAdmin, (req, res) => {
-  if (!markMessageRead(req.params.id)) { res.status(404).json({ error: "Not found" }); return; }
+  if (!markMessageRead(String(req.params.id))) { res.status(404).json({ error: "Not found" }); return; }
   res.json({ ok: true });
 });
 

@@ -13,7 +13,7 @@ router.post("/auth/signup", (req, res) => {
     lastName: b.lastName ? String(b.lastName) : undefined,
     phone: b.phone ? String(b.phone) : undefined,
   });
-  if (!result.ok) {
+  if (result.ok === false) {
     res.status(400).json({ error: result.error });
     return;
   }
@@ -24,7 +24,7 @@ router.post("/auth/signup", (req, res) => {
 router.post("/auth/login", (req, res) => {
   const b = req.body ?? {};
   const result = loginUser(String(b.email ?? ""), String(b.password ?? ""));
-  if (!result.ok) {
+  if (result.ok === false) {
     res.status(401).json({ error: result.error });
     return;
   }

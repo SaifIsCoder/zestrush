@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { MENU } from "../lib/store";
+import { getMenuItems } from "../lib/store";
 
 const router: IRouter = Router();
 
@@ -10,7 +10,7 @@ router.get("/menu", (req, res) => {
     .trim();
   const cat = String(req.query["cat"] ?? "all").toLowerCase();
 
-  let items = MENU.slice();
+  let items = getMenuItems();
   if (cat && cat !== "all") {
     items = items.filter((m) => m.category === cat);
   }
@@ -34,7 +34,7 @@ router.get("/menu/suggest", (req, res) => {
     .trim();
   if (!q) {
     res.json({
-      suggestions: MENU.slice(0, 6).map((m) => ({
+      suggestions: getMenuItems().slice(0, 6).map((m) => ({
         id: m.id,
         name: m.name,
         category: m.category,
@@ -44,7 +44,7 @@ router.get("/menu/suggest", (req, res) => {
     });
     return;
   }
-  const suggestions = MENU.filter(
+  const suggestions = getMenuItems().filter(
     (m) =>
       m.name.toLowerCase().includes(q) ||
       m.category.toLowerCase().includes(q) ||

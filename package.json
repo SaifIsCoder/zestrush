@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "set NODE_ENV=development&& npm run start",
-    "build": "echo \"No build step required for Vercel\"",
+    "build": "tsc -p tsconfig.json --noEmit",
     "start": "node --enable-source-maps ./dist/index.js",
-    "vercel-build": "echo \"Vercel builds serverless functions from api/*.ts\"",
+    "vercel-build": "npm run build",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {

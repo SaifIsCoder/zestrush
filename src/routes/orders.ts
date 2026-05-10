@@ -58,7 +58,7 @@ router.post("/orders", (req, res) => {
 
 // GET /api/orders/:id
 router.get("/orders/:id", (req, res) => {
-  const order = getOrder(req.params.id);
+  const order = getOrder(String(req.params.id));
   if (!order) {
     res.status(404).json({ error: "Order not found" });
     return;
@@ -68,7 +68,7 @@ router.get("/orders/:id", (req, res) => {
 
 // GET /api/orders/:id/track/stream — Server-Sent Events stream of live updates
 router.get("/orders/:id/track/stream", (req: Request, res: Response) => {
-  const order = getOrder(req.params.id);
+  const order = getOrder(String(req.params.id));
   if (!order) {
     res.status(404).json({ error: "Order not found" });
     return;
@@ -81,7 +81,7 @@ router.get("/orders/:id/track/stream", (req: Request, res: Response) => {
   res.flushHeaders?.();
 
   function send() {
-    const o = getOrder(req.params.id);
+    const o = getOrder(String(req.params.id));
     if (!o) return;
     const payload = JSON.stringify({
       status: o.status,
