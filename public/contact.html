@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <script>document.documentElement.setAttribute("data-theme", localStorage.getItem("zr_theme") || "dark");</script>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg"/>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contact — ZestRush</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@600;700&family=Cabinet+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="cursorFollower"></div>
+
+<nav class="navbar" id="navbar" role="navigation" aria-label="Main navigation">
+  <div class="nav-inner">
+    <a href="index.html" class="logo" aria-label="ZestRush Home">
+      <span class="logo-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2C9 2 6.5 3.5 5 6H19C17.5 3.5 15 2 12 2Z" fill="white" opacity="0.9"/><path d="M4 8C4 13.5 7.6 17.5 12 18C16.4 17.5 20 13.5 20 8H4Z" fill="white"/><path d="M10 20H14L13 22H11L10 20Z" fill="white" opacity="0.7"/><path d="M14.5 5L12.5 9H14L11.5 14L13 10H11.5L14.5 5Z" fill="#E63946"/></svg></span>
+      Zest<span>Rush</span>
+    </a>
+    <ul class="nav-links" role="list">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="menu.html">Menu</a></li>
+      <li><a href="track.html">Track</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="contact.html" class="active" aria-current="page">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="nav-search-btn" onclick="openNavSearch()" aria-label="Open search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+
+      <!-- ★ NEW: DARK/LIGHT MODE TOGGLE ★ -->
+      <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle dark/light mode" title="Toggle dark/light mode">
+        <span class="theme-icon-sun" aria-hidden="true"><i class="fa-solid fa-sun"></i></span>
+        <span class="theme-icon-moon" aria-hidden="true"><i class="fa-solid fa-moon"></i></span>
+      </button>
+
+      <a href="login.html" class="login-btn"><i class="fa-regular fa-user" aria-hidden="true"></i> Login</a>
+      <a href="menu.html" class="cart-btn" aria-label="Cart, 0 items">
+        <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+        <span class="cart-count" id="cartCount" aria-live="polite">0</span>
+      </a>
+      <a href="menu.html" class="cta-btn">Order Now <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Toggle mobile menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu" role="navigation" aria-label="Mobile navigation">
+  <a href="index.html" aria-current="page">Home</a>
+  <a href="menu.html">Menu</a>
+  <a href="track.html">Track</a>
+  <a href="about.html">About</a>
+  <a href="contact.html" class="active" aria-current="page">Contact</a>
+  <a href="login.html" class="mobile-login-link"><i class="fa-regular fa-user" aria-hidden="true"></i> Login / Sign Up</a>
+</div>
+
+<section class="page-hero" id="top">
+  <div class="page-hero-bg"></div>
+  <div class="container">
+    <p class="section-tag">Get in Touch</p>
+    <h1>We'd love to <em>hear</em> from you</h1>
+    <p>Questions, complaints, partnerships — we're always listening</p>
+  </div>
+</section>
+
+<section class="contact-section section-pad">
+  <div class="container">
+    <div class="contact-grid">
+
+      <!-- FORM -->
+      <div class="contact-form-wrap">
+        <h3>Send us a message</h3>
+        <form class="contact-form" id="contactForm" onsubmit="submitForm(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Full Name</label>
+              <div class="input-wrap"><i class="fa-solid fa-user"></i><input type="text" id="cfName" placeholder="Ahmed Khan" required/></div>
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <div class="input-wrap"><i class="fa-solid fa-envelope"></i><input type="email" id="cfEmail" placeholder="ahmed@email.com" required/></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <div class="input-wrap"><i class="fa-solid fa-phone"></i><input type="tel" id="cfPhone" placeholder="+92 300 1234567"/></div>
+          </div>
+          <div class="form-group">
+            <label>Subject</label>
+            <div class="input-wrap select-wrap">
+              <i class="fa-solid fa-tag"></i>
+              <select id="cfSubject">
+                <option>Order Issue</option>
+                <option>Feedback</option>
+                <option>Partnership</option>
+                <option>Career</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Message</label>
+            <div class="input-wrap textarea-wrap">
+              <i class="fa-solid fa-message"></i>
+              <textarea id="cfMessage" rows="5" placeholder="Tell us what's on your mind... (max 250 words)" required maxlength="2000" oninput="updateMsgCount(this)" aria-describedby="msgWordCount"></textarea>
+            </div>
+          </div>
+          <div class="word-counter" id="msgWordCount" aria-live="polite"><span id="msgWordNum">0</span>/250 words</div>
+          <div class="lf-error" id="cfError" style="display:none"></div>
+          <button type="submit" class="submit-btn" id="cfSubmit">Send Message <i class="fa-solid fa-paper-plane"></i></button>
+        </form>
+        <div class="form-success" id="formSuccess">
+          <i class="fa-solid fa-circle-check"></i>
+          <h4>Message Sent!</h4>
+          <p>We'll get back to you within 24 hours.</p>
+        </div>
+      </div>
+
+      <!-- INFO + MAP -->
+      <div class="contact-info-wrap">
+        <div class="contact-info-cards">
+          <div class="ci-card">
+            <div class="ci-icon"><i class="fa-solid fa-location-dot"></i></div>
+            <div>
+              <h5>Head Office</h5>
+              <p>Office 7, Arfa Software Technology Park, Lahore, Punjab, Pakistan</p>
+            </div>
+          </div>
+          <div class="ci-card">
+            <div class="ci-icon"><i class="fa-solid fa-phone"></i></div>
+            <div>
+              <h5>Phone</h5>
+              <p><a href="tel:+924235780000">+92 42 3578 0000</a></p>
+              <p><a href="tel:+923001234567">+92 300 123 4567 (WhatsApp)</a></p>
+            </div>
+          </div>
+          <div class="ci-card">
+            <div class="ci-icon"><i class="fa-solid fa-envelope"></i></div>
+            <div>
+              <h5>Email</h5>
+              <p><a href="mailto:hello@zestrush.pk">hello@zestrush.pk</a></p>
+              <p><a href="mailto:support@zestrush.pk">support@zestrush.pk</a></p>
+            </div>
+          </div>
+          <div class="ci-card">
+            <div class="ci-icon"><i class="fa-solid fa-clock"></i></div>
+            <div>
+              <h5>Hours</h5>
+              <p>Daily: 10:00 AM — 11:00 PM</p>
+              <p>Support: 24/7 via chat</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- OFFICE MAP -->
+        <div class="office-map-wrap">
+          <div id="officeMap"></div>
+        </div>
+
+        <!-- SOCIAL -->
+        <div class="contact-socials">
+          <a href="#" class="cs-btn"><i class="fa-brands fa-instagram"></i> Instagram</a>
+          <a href="#" class="cs-btn"><i class="fa-brands fa-facebook"></i> Facebook</a>
+          <a href="#" class="cs-btn wa"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq-section section-pad">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-tag">FAQ</p>
+      <h2>Common <em>Questions</em></h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">How long does delivery take? <i class="fa-solid fa-chevron-down"></i></button>
+        <div class="faq-a"><p>Most orders are delivered within 25–30 minutes. During peak hours it may take up to 45 minutes. You can track your rider live on the Track page.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">What payment methods do you accept? <i class="fa-solid fa-chevron-down"></i></button>
+        <div class="faq-a"><p>We accept JazzCash, EasyPaisa, bank cards (Visa/Mastercard), and cash on delivery.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">How can I cancel an order? <i class="fa-solid fa-chevron-down"></i></button>
+        <div class="faq-a"><p>You can cancel within 2 minutes of placing the order. After that, please contact our support team via chat or phone.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Do you deliver to my area? <i class="fa-solid fa-chevron-down"></i></button>
+        <div class="faq-a"><p>We currently serve Lahore, Karachi, Islamabad, Rawalpindi, Faisalabad, Multan, Peshawar, and Quetta. More cities coming soon!</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">How do I become a restaurant partner? <i class="fa-solid fa-chevron-down"></i></button>
+        <div class="faq-a"><p>Fill out the form above selecting "Partnership" as the subject, or email us at partners@zestrush.pk. Our team will reach out within 48 hours.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo"><span class="logo-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2C9 2 6.5 3.5 5 6H19C17.5 3.5 15 2 12 2Z" fill="white" opacity="0.9"/><path d="M4 8C4 13.5 7.6 17.5 12 18C16.4 17.5 20 13.5 20 8H4Z" fill="white"/><path d="M10 20H14L13 22H11L10 20Z" fill="white" opacity="0.7"/><path d="M14.5 5L12.5 9H14L11.5 14L13 10H11.5L14.5 5Z" fill="#E63946"/></svg></span>Zest<span>Rush</span></div>
+        <p>Pakistan's fastest food delivery service.</p>
+        <div class="socials">
+          <a href="#"><i class="fa-brands fa-instagram"></i></a>
+          <a href="#"><i class="fa-brands fa-facebook"></i></a>
+          <a href="#"><i class="fa-brands fa-tiktok"></i></a>
+          <a href="#"><i class="fa-brands fa-twitter"></i></a>
+        </div>
+      </div>
+      <div class="footer-col"><h5>Company</h5><a href="about.html">About Us</a><a href="#">Careers</a><a href="#">Press</a></div>
+      <div class="footer-col"><h5>Explore</h5><a href="menu.html">Menu</a><a href="track.html">Track Order</a><a href="contact.html">Contact</a>
+  <a href="login.html" class="mobile-login-link"><i class="fa-regular fa-user"></i> Login / Sign Up</a></div>
+      <div class="footer-col"><h5>Legal</h5><a href="#">Privacy Policy</a><a href="#">Terms</a><a href="#">Refunds</a></div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 ZestRush. All rights reserved.</p></div>
+  </div>
+</footer>
+
+<button class="scroll-top" id="scrollTop"><i class="fa-solid fa-chevron-up"></i></button>
+<button class="scroll-bottom" id="scrollBottom"><i class="fa-solid fa-chevron-down"></i></button>
+
+<div class="chat-bubble" id="chatBubble" onclick="toggleChat()"><i class="fa-solid fa-comments"></i><span class="chat-dot"></span></div>
+<div class="chat-box" id="chatBox">
+  <div class="chat-head">
+    <div class="chat-agent"><div class="agent-avatar"><i class="fa-solid fa-headset"></i></div><div><strong>ZestRush Support</strong><small>Online now</small></div></div>
+    <button onclick="toggleChat()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="msg bot">✉️ Prefer chatting? Ask me anything directly here!</div>
+  </div>
+  <div class="chat-quick">
+    <button onclick="quickReply('I want to file a complaint')">⚠ Complaint</button>
+    <button onclick="quickReply('I want to partner with you')">🤝 Partnership</button>
+  </div>
+  <div class="chat-input">
+    <input type="text" id="chatInput" placeholder="Type a message..." onkeypress="chatEnter(event)"/>
+    <button onclick="sendChat()"><i class="fa-solid fa-paper-plane"></i></button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<!-- NAV SEARCH OVERLAY -->
+<div class="nav-search-overlay" id="navSearchOverlay">
+  <div class="nav-search-inner">
+    <div class="nav-search-bar">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <select id="navSearchCat" class="nav-search-select">
+        <option value="all">All</option>
+        <option value="pizza">🍕 Pizza</option>
+        <option value="burger">🍔 Burger</option>
+        <option value="biryani">🍛 Biryani</option>
+        <option value="desi">🍲 Desi</option>
+        <option value="chinese">🥡 Chinese</option>
+        <option value="shawarma">🥙 Shawarma</option>
+        <option value="dessert">🍰 Desserts</option>
+        <option value="drinks">🥤 Drinks</option>
+      </select>
+      <div class="nav-search-divider"></div>
+      <input type="text" id="navSearchInput" placeholder="Search food, restaurants..." oninput="liveSearch()"/>
+      <button class="nav-search-go" onclick="goSearch()">Search</button>
+    </div>
+    <button class="nav-search-close" onclick="closeNavSearch()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="nav-search-suggestions" id="navSearchSuggestions"></div>
+</div>
+<script src="login-extra.js"></script>
+
+<script src="main.js"></script>
+<script>
+window.addEventListener('load', function(){
+  var map = L.map('officeMap', {zoomControl:false,scrollWheelZoom:false}).setView([31.5546, 74.3572], 15);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
+    attribution:'© OpenStreetMap © CARTO', maxZoom:19
+  }).addTo(map);
+  var icon = L.divIcon({
+    html:'<div style="background:#E63946;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid #fff;font-size:16px;box-shadow:0 0 0 6px rgba(230,57,70,0.25)">🏢</div>',
+    iconSize:[36,36],iconAnchor:[18,18],className:''
+  });
+  L.marker([31.5546, 74.3572],{icon:icon}).addTo(map).bindPopup('<b>ZestRush HQ</b><br>Arfa Tech Park, Lahore').openPopup();
+});
+
+function updateMsgCount(ta) {
+  var words = ta.value.trim() === '' ? 0 : ta.value.trim().split(/\s+/).filter(function(w){return w.length>0;}).length;
+  var numEl = document.getElementById('msgWordNum');
+  var cntEl = document.getElementById('msgWordCount');
+  if (numEl) numEl.textContent = words;
+  if (cntEl) {
+    cntEl.style.color = words > 250 ? '#E63946' : words > 220 ? '#FFD166' : '#7878a0';
+    if (words > 250) cntEl.style.fontWeight = '700'; else cntEl.style.fontWeight = 'normal';
+  }
+}
+
+async function submitForm(e){
+  e.preventDefault();
+  var btn = document.getElementById('cfSubmit');
+  var err = document.getElementById('cfError');
+  err.style.display = 'none';
+
+  // Word count check (250-word limit)
+  var msgVal = document.getElementById('cfMessage').value.trim();
+  var wordCount = msgVal === '' ? 0 : msgVal.split(/\s+/).filter(function(w){return w.length>0;}).length;
+  if (wordCount > 250) {
+    err.textContent = 'Message exceeds 250 words (' + wordCount + ' words). Please shorten your message.';
+    err.style.display = 'block';
+    return;
+  }
+  if (wordCount === 0) {
+    err.textContent = 'Please enter a message.';
+    err.style.display = 'block';
+    return;
+  }
+
+  btn.disabled = true;
+  var oldHtml = btn.innerHTML;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
+  try {
+    var payload = {
+      name: document.getElementById('cfName').value.trim(),
+      email: document.getElementById('cfEmail').value.trim(),
+      phone: document.getElementById('cfPhone').value.trim(),
+      subject: document.getElementById('cfSubject').value,
+      message: msgVal,
+    };
+    var res = await fetch('/api/contact', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload),
+    });
+    var data = await res.json().catch(()=>({}));
+    if (!res.ok) throw new Error(data.error || 'Failed to send message');
+    document.getElementById('contactForm').style.display='none';
+    document.getElementById('formSuccess').style.display='flex';
+  } catch (ex) {
+    btn.disabled = false;
+    btn.innerHTML = oldHtml;
+    err.textContent = ex.message;
+    err.style.display = 'block';
+  }
+}
+function toggleFaq(btn){
+  var item = btn.parentElement;
+  var isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(i=>i.classList.remove('open'));
+  if(!isOpen) item.classList.add('open');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Login — ZestRush</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="admin.css"/>
+  <style>
+    body.login-body {
+      background: radial-gradient(ellipse 70% 50% at 50% 100%, rgba(230,57,70,0.12) 0%, transparent 70%), var(--bg);
+    }
+  </style>
+</head>
+<body class="login-body">
+
+<div class="login-card" role="main">
+  <div class="login-brand">
+    <div class="brand-icon">🍽️</div>
+    <h1>ZestRush <span style="color:var(--accent)">Admin</span></h1>
+    <p>Secure administrator access</p>
+  </div>
+
+  <div id="loginError" class="form-error"></div>
+
+  <form class="login-form" id="loginForm" onsubmit="doLogin(event)" novalidate>
+    <div class="form-group">
+      <label for="adEmail">Email Address</label>
+      <input type="email" id="adEmail" placeholder="admin@zestrush.pk" autocomplete="username" required/>
+    </div>
+    <div class="form-group">
+      <label for="adPass">Password</label>
+      <div style="position:relative">
+        <input type="password" id="adPass" placeholder="••••••••" autocomplete="current-password" required style="padding-right:44px"/>
+        <button type="button" onclick="toggleAdPass()" title="Show password"
+          style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:.9rem;"
+          id="passToggle" aria-label="Toggle password visibility">
+          <i class="fa-regular fa-eye" id="passIcon"></i>
+        </button>
+      </div>
+    </div>
+    <button class="login-btn" type="submit" id="loginSubmit">
+      <i class="fa-solid fa-lock"></i> Sign In to Dashboard
+    </button>
+  </form>
+
+  <p class="login-note">
+    <i class="fa-solid fa-shield-halved"></i> Admin access only &nbsp;·&nbsp;
+    <a href="../index.html">← Back to website</a>
+  </p>
+  <p class="login-note" style="margin-top:8px;opacity:.6;">
+    Demo credentials: admin@zestrush.pk / Admin123!
+  </p>
+</div>
+
+<script>
+const ADMIN_API_BASE = '/admin/api/';
+
+function adminUrl(path) {
+  return ADMIN_API_BASE + path.replace(/^\/+/, '');
+}
+
+// Redirect if already logged in
+if (localStorage.getItem('zr_admin_token')) {
+  fetch(adminUrl('api/me'), { headers: { Authorization: 'Bearer ' + localStorage.getItem('zr_admin_token') } })
+    .then(r => { if (r.ok) window.location.href = 'index.html'; })
+    .catch(() => {});
+}
+
+function toggleAdPass() {
+  const input = document.getElementById('adPass');
+  const icon  = document.getElementById('passIcon');
+  if (input.type === 'password') { input.type = 'text'; icon.className = 'fa-regular fa-eye-slash'; }
+  else { input.type = 'password'; icon.className = 'fa-regular fa-eye'; }
+}
+
+async function doLogin(e) {
+  e.preventDefault();
+  const email    = document.getElementById('adEmail').value.trim();
+  const password = document.getElementById('adPass').value;
+  const btn      = document.getElementById('loginSubmit');
+  const errEl    = document.getElementById('loginError');
+  errEl.style.display = 'none';
+  if (!email || !password) { showErr('Please enter email and password.'); return; }
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Signing in...';
+  try {
+    const res  = await fetch(adminUrl('api/login'), {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ email, password }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Login failed');
+    localStorage.setItem('zr_admin_token', data.token);
+    localStorage.setItem('zr_admin_info',  JSON.stringify(data.admin));
+    window.location.href = 'index.html';
+  } catch (ex) {
+    showErr(ex.message);
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-lock"></i> Sign In to Dashboard';
+  }
+}
+
+function showErr(msg) {
+  const el = document.getElementById('loginError');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+</script>
+</body>
+</html>

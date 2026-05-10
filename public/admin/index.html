@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard — ZestRush</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="admin.css"/>
+</head>
+<body>
+
+<!-- Sidebar overlay (mobile) -->
+<div class="sb-overlay" id="sbOverlay" onclick="closeSidebar()"></div>
+
+<div id="adminShell">
+
+  <!-- ── Sidebar ────────────────────────────── -->
+  <aside id="sidebar" role="navigation" aria-label="Admin navigation">
+    <a class="sb-brand" href="index.html">
+      <span style="font-size:1.4rem">🍽️</span>
+      ZestRush <span class="logo-dot">Admin</span>
+    </a>
+    <nav class="sb-nav">
+      <button class="sb-link active" data-sec="dashboard" onclick="ADMIN.nav('dashboard',this)">
+        <i class="fa-solid fa-gauge-high"></i> Dashboard
+      </button>
+      <button class="sb-link" data-sec="menu" onclick="ADMIN.nav('menu',this)">
+        <i class="fa-solid fa-utensils"></i> Menu Items
+      </button>
+      <button class="sb-link" data-sec="categories" onclick="ADMIN.nav('categories',this)">
+        <i class="fa-solid fa-tags"></i> Categories
+      </button>
+      <button class="sb-link" data-sec="users" onclick="ADMIN.nav('users',this)">
+        <i class="fa-solid fa-users"></i> Users
+      </button>
+      <button class="sb-link" data-sec="inventory" onclick="ADMIN.nav('inventory',this)">
+        <i class="fa-solid fa-boxes-stacked"></i> Inventory
+        <span class="badge" id="sbLowStock" style="display:none">!</span>
+      </button>
+      <button class="sb-link" data-sec="orders" onclick="ADMIN.nav('orders',this)">
+        <i class="fa-solid fa-receipt"></i> Transactions
+      </button>
+      <button class="sb-link" data-sec="messages" onclick="ADMIN.nav('messages',this)">
+        <i class="fa-solid fa-envelope"></i> Messages
+        <span class="badge" id="sbMsgBadge" style="display:none">0</span>
+      </button>
+      <button class="sb-link" data-sec="reports" onclick="ADMIN.nav('reports',this)">
+        <i class="fa-solid fa-chart-line"></i> Reports
+      </button>
+    </nav>
+    <div class="sb-footer">
+      <strong id="sbAdminName">Loading…</strong>
+      <span id="sbAdminRole" style="text-transform:capitalize;font-size:.76rem"></span>
+    </div>
+  </aside>
+
+  <!-- ── Main Area ──────────────────────────── -->
+  <div id="mainArea">
+
+    <!-- Topbar -->
+    <header id="topbar" role="banner">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button id="sidebarToggle" onclick="toggleSidebar()" aria-label="Toggle menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <span class="tb-title" id="topbarTitle">Dashboard</span>
+      </div>
+      <div class="tb-right">
+        <a href="../index.html" class="tb-btn" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i> View Site</a>
+        <button class="tb-btn danger" onclick="ADMIN.logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+      </div>
+    </header>
+
+    <!-- Page content -->
+    <main id="pageContent" role="main">
+
+      <!-- ── DASHBOARD ────────────────────── -->
+      <div id="sec-dashboard" class="adm-section active">
+        <div class="section-header">
+          <div><h2>Dashboard</h2><p>Welcome back! Here's what's happening today.</p></div>
+          <button class="btn btn-outline" onclick="ADMIN.dashboard.load()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+        </div>
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card"><div class="sc-icon red"><i class="fa-solid fa-spinner fa-spin"></i></div><div class="sc-label">Loading…</div><div class="sc-value">—</div></div>
+        </div>
+        <div class="dash-grid">
+          <div class="table-wrap">
+            <div style="padding:14px 18px;border-bottom:1px solid var(--border);font-weight:700;font-size:.9rem">Recent Orders</div>
+            <table><thead><tr><th>Order ID</th><th>Total</th><th>Status</th><th>Time</th></tr></thead>
+            <tbody id="recentOrdersTbody"><tr><td colspan="4" class="empty-state"><i class="fa-solid fa-spinner fa-spin"></i></td></tr></tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <div style="padding:14px 18px;border-bottom:1px solid var(--border);font-weight:700;font-size:.9rem">Top Selling Items</div>
+            <table><thead><tr><th>Item</th><th>Units Sold</th></tr></thead>
+            <tbody id="topItemsTbody"><tr><td colspan="2" class="empty-state"><i class="fa-solid fa-spinner fa-spin"></i></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── MENU ITEMS ───────────────────── -->
+      <div id="sec-menu" class="adm-section">
+        <div class="section-header">
+          <div><h2>Menu Items</h2><p>Add, edit or remove dishes from the menu.</p></div>
+          <button class="btn btn-primary" onclick="ADMIN.menu.openAdd()"><i class="fa-solid fa-plus"></i> Add Item</button>
+        </div>
+        <div class="filter-bar">
+          <input type="text" id="menuSearch" placeholder="Search items…" oninput="ADMIN.menu.filter()"/>
+          <select id="menuCatFilter" onchange="ADMIN.menu.filter()">
+            <option value="">All Categories</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Item</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead>
+            <tbody id="menuTbody"><tr><td colspan="6" style="text-align:center;padding:30px;color:var(--muted)"><i class="fa-solid fa-spinner fa-spin"></i></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── CATEGORIES ────────────────────── -->
+      <div id="sec-categories" class="adm-section">
+        <div class="section-header">
+          <div><h2>Categories</h2><p>Organise your menu with food categories.</p></div>
+          <button class="btn btn-primary" onclick="ADMIN.cats.openAdd()"><i class="fa-solid fa-plus"></i> Add Category</button>
+        </div>
+        <div class="cat-grid" id="catGrid">
+          <div style="color:var(--muted);padding:20px"><i class="fa-solid fa-spinner fa-spin"></i></div>
+        </div>
+      </div>
+
+      <!-- ── USERS ────────────────────────── -->
+      <div id="sec-users" class="adm-section">
+        <div class="section-header">
+          <div><h2>Users</h2><p>Registered customer accounts.</p></div>
+        </div>
+        <div class="filter-bar">
+          <input type="text" id="userSearch" placeholder="Search users…" oninput="ADMIN.users.filter()"/>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th>Status</th><th style="text-align:right">Action</th></tr></thead>
+            <tbody id="usersTbody"><tr><td colspan="6" style="text-align:center;padding:30px;color:var(--muted)"><i class="fa-solid fa-spinner fa-spin"></i></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── INVENTORY ─────────────────────── -->
+      <div id="sec-inventory" class="adm-section">
+        <div class="section-header">
+          <div><h2>Inventory</h2><p>Monitor and update stock levels for each item.</p></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Item</th><th>Category</th><th>Stock</th><th>Level</th><th>Available</th><th style="text-align:right">Save</th></tr></thead>
+            <tbody id="inventoryTbody"><tr><td colspan="6" style="text-align:center;padding:30px;color:var(--muted)"><i class="fa-solid fa-spinner fa-spin"></i></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── TRANSACTIONS ──────────────────── -->
+      <div id="sec-orders" class="adm-section">
+        <div class="section-header">
+          <div><h2>Transactions</h2><p>All customer orders and their statuses.</p></div>
+        </div>
+        <div class="filter-bar">
+          <input type="text" id="orderSearch" placeholder="Search order ID or address…" oninput="ADMIN.orders.filter()"/>
+          <select id="ordersStatusFilter" onchange="ADMIN.orders.filter()">
+            <option value="">All Statuses</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="preparing">Preparing</option>
+            <option value="on_the_way">On The Way</option>
+            <option value="delivered">Delivered</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Order ID</th><th>Address</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th><th style="text-align:right">Action</th></tr></thead>
+            <tbody id="ordersTbody"><tr><td colspan="8" style="text-align:center;padding:30px;color:var(--muted)"><i class="fa-solid fa-spinner fa-spin"></i></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── MESSAGES ──────────────────────── -->
+      <div id="sec-messages" class="adm-section">
+        <div class="section-header">
+          <div><h2>Messages</h2><p>Contact form submissions from visitors.</p></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>From</th><th>Subject</th><th>Message</th><th>Date</th><th style="text-align:right">Read</th></tr></thead>
+            <tbody id="msgTbody"><tr><td colspan="5" style="text-align:center;padding:30px;color:var(--muted)"><i class="fa-solid fa-spinner fa-spin"></i></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── REPORTS ───────────────────────── -->
+      <div id="sec-reports" class="adm-section">
+        <div class="section-header">
+          <div><h2>Reports &amp; Analytics</h2><p>Sales performance and insights.</p></div>
+          <button class="btn btn-outline" onclick="ADMIN.reports.load()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+        </div>
+        <div class="stats-grid" id="reportStats"></div>
+        <div class="charts-grid">
+          <div class="chart-card" style="grid-column:1/-1">
+            <h4><i class="fa-solid fa-chart-line" style="color:var(--accent)"></i> Revenue — Last 7 Days</h4>
+            <canvas id="chartRevenue"></canvas>
+          </div>
+          <div class="chart-card">
+            <h4><i class="fa-solid fa-circle-half-stroke" style="color:var(--blue)"></i> Orders by Status</h4>
+            <canvas id="chartStatus"></canvas>
+          </div>
+          <div class="chart-card">
+            <h4><i class="fa-solid fa-fire" style="color:var(--yellow)"></i> Top Selling Items</h4>
+            <canvas id="chartItems"></canvas>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ── Modal: Add/Edit Menu Item ──────────────── -->
+<div class="modal-backdrop" id="modalMenu" role="dialog" aria-modal="true" aria-labelledby="menuModalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="menuModalTitle">Add Menu Item</h3>
+      <button class="modal-close" onclick="ADMIN.menu.closeModal()" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="form-error" id="menuFormError"></div>
+    <form id="menuForm" onsubmit="ADMIN.menu.save(event)">
+      <input type="hidden" id="menuItemId"/>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Item Name *</label>
+          <input type="text" id="miName" required placeholder="e.g. Pepperoni Pizza"/>
+        </div>
+        <div class="form-group">
+          <label>Category *</label>
+          <select id="miCategory" required><option value="">— pick one —</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Price (Rs.) *</label>
+          <input type="number" id="miPrice" required min="1" placeholder="850"/>
+        </div>
+        <div class="form-group">
+          <label>Prep Time (min)</label>
+          <input type="number" id="miPrep" min="1" placeholder="20"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="miDesc" rows="2" placeholder="Brief description of the dish…"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Image URL</label>
+          <input type="url" id="miImage" placeholder="https://…"/>
+        </div>
+        <div class="form-group">
+          <label>Badge (optional)</label>
+          <input type="text" id="miBadge" placeholder="e.g. Hot, Best Seller"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Stock (-1 = unlimited)</label>
+          <input type="number" id="miStock" value="-1" min="-1"/>
+        </div>
+        <div class="form-group" style="display:flex;align-items:center;gap:10px;padding-top:22px">
+          <label class="toggle" style="margin:0">
+            <input type="checkbox" id="miAvailable" checked/>
+            <span class="toggle-slider"></span>
+          </label>
+          <span style="font-size:.88rem;color:var(--muted)">Available</span>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-outline" onclick="ADMIN.menu.closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="menuSaveBtn">Save Item</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── Modal: Add/Edit Category ──────────────── -->
+<div class="modal-backdrop" id="modalCat" role="dialog" aria-modal="true" aria-labelledby="catModalTitle">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-head">
+      <h3 id="catModalTitle">Add Category</h3>
+      <button class="modal-close" onclick="ADMIN.cats.closeModal()" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="form-error" id="catFormError"></div>
+    <form id="catForm" onsubmit="ADMIN.cats.save(event)">
+      <input type="hidden" id="catId"/>
+      <div class="form-group">
+        <label>Category Name *</label>
+        <input type="text" id="catName" required placeholder="e.g. Sushi"/>
+      </div>
+      <div class="form-group">
+        <label>Icon / Emoji</label>
+        <input type="text" id="catIcon" placeholder="🍱" maxlength="8"/>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-outline" onclick="ADMIN.cats.closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Alert container -->
+<div id="alertContainer" style="position:fixed;top:70px;right:20px;z-index:9000;display:flex;flex-direction:column;gap:8px"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

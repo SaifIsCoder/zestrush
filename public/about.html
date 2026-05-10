@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <script>document.documentElement.setAttribute("data-theme", localStorage.getItem("zr_theme") || "dark");</script>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg"/>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>About — ZestRush</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@600;700&family=Cabinet+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="cursorFollower"></div>
+
+<nav class="navbar" id="navbar" role="navigation" aria-label="Main navigation">
+  <div class="nav-inner">
+    <a href="index.html" class="logo" aria-label="ZestRush Home">
+      <span class="logo-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2C9 2 6.5 3.5 5 6H19C17.5 3.5 15 2 12 2Z" fill="white" opacity="0.9"/><path d="M4 8C4 13.5 7.6 17.5 12 18C16.4 17.5 20 13.5 20 8H4Z" fill="white"/><path d="M10 20H14L13 22H11L10 20Z" fill="white" opacity="0.7"/><path d="M14.5 5L12.5 9H14L11.5 14L13 10H11.5L14.5 5Z" fill="#E63946"/></svg></span>
+      Zest<span>Rush</span>
+    </a>
+    <ul class="nav-links" role="list">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="menu.html">Menu</a></li>
+      <li><a href="track.html">Track</a></li>
+      <li><a href="about.html" class="active" aria-current="page">About</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="nav-search-btn" onclick="openNavSearch()" aria-label="Open search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+
+      <!-- ★ NEW: DARK/LIGHT MODE TOGGLE ★ -->
+      <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle dark/light mode" title="Toggle dark/light mode">
+        <span class="theme-icon-sun" aria-hidden="true"><i class="fa-solid fa-sun"></i></span>
+        <span class="theme-icon-moon" aria-hidden="true"><i class="fa-solid fa-moon"></i></span>
+      </button>
+
+      <a href="login.html" class="login-btn"><i class="fa-regular fa-user" aria-hidden="true"></i> Login</a>
+      <a href="menu.html" class="cart-btn" aria-label="Cart, 0 items">
+        <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+        <span class="cart-count" id="cartCount" aria-live="polite">0</span>
+      </a>
+      <a href="menu.html" class="cta-btn">Order Now <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Toggle mobile menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu" role="navigation" aria-label="Mobile navigation">
+  <a href="index.html" aria-current="page">Home</a>
+  <a href="menu.html">Menu</a>
+  <a href="track.html">Track</a>
+  <a href="about.html" class="active" aria-current="page">About</a>
+  <a href="contact.html">Contact</a>
+  <a href="login.html" class="mobile-login-link"><i class="fa-regular fa-user" aria-hidden="true"></i> Login / Sign Up</a>
+</div>
+
+<!-- HERO -->
+<section class="page-hero" id="top">
+  <div class="page-hero-bg"></div>
+  <div class="container">
+    <p class="section-tag">Our Story</p>
+    <h1>We're on a <em>mission</em></h1>
+    <p>To make great food accessible to everyone, everywhere — instantly</p>
+  </div>
+</section>
+
+<!-- MISSION -->
+<section class="about-mission section-pad">
+  <div class="container">
+    <div class="about-split">
+      <div class="about-img-wrap">
+        <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&h=500&fit=crop" alt="food mission"/>
+        <div class="about-img-badge">
+          <strong>2020</strong>
+          <span>Founded in Lahore</span>
+        </div>
+      </div>
+      <div class="about-text">
+        <p class="section-tag">Who We Are</p>
+        <h2>Born from a <em>love</em> of great food</h2>
+        <p>ZestRush started in a small apartment in Lahore when our founders got tired of waiting 90 minutes for cold pizza. We knew there had to be a better way.</p>
+        <p>Today we connect hundreds of thousands of hungry Pakistanis with the best local restaurants — in under 30 minutes, every single time.</p>
+        <div class="about-values">
+          <div class="av-item"><i class="fa-solid fa-bolt"></i><span>Speed first</span></div>
+          <div class="av-item"><i class="fa-solid fa-leaf"></i><span>Fresh always</span></div>
+          <div class="av-item"><i class="fa-solid fa-heart"></i><span>Community driven</span></div>
+          <div class="av-item"><i class="fa-solid fa-shield-halved"></i><span>Hygienic certified</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NUMBERS -->
+<section class="numbers-section section-pad">
+  <div class="container">
+    <div class="numbers-grid">
+      <div class="num-card">
+        <i class="fa-solid fa-store"></i>
+        <strong>500+</strong>
+        <span>Restaurant Partners</span>
+      </div>
+      <div class="num-card">
+        <i class="fa-solid fa-users"></i>
+        <strong>2M+</strong>
+        <span>Happy Customers</span>
+      </div>
+      <div class="num-card">
+        <i class="fa-solid fa-motorcycle"></i>
+        <strong>1,200+</strong>
+        <span>Delivery Riders</span>
+      </div>
+      <div class="num-card">
+        <i class="fa-solid fa-city"></i>
+        <strong>8</strong>
+        <span>Cities Covered</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section class="team-section section-pad">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-tag">The Team</p>
+      <h2>The people behind <em>the rush</em></h2>
+    </div>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="team-img">
+          <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&h=300&fit=crop&crop=face" alt="CEO"/>
+        </div>
+        <h4>Ahmed Raza</h4>
+        <span>Co-Founder & CEO</span>
+        <p>Ex-Careem. Foodie at heart, builder by nature.</p>
+        <div class="team-socials">
+          <a href="#"><i class="fa-brands fa-linkedin"></i></a>
+          <a href="#"><i class="fa-brands fa-twitter"></i></a>
+        </div>
+      </div>
+      <div class="team-card">
+        <div class="team-img">
+          <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300&h=300&fit=crop&crop=face" alt="CTO"/>
+        </div>
+        <h4>Sara Khan</h4>
+        <span>Co-Founder & CTO</span>
+        <p>Built systems at Foodpanda. Obsessed with milliseconds.</p>
+        <div class="team-socials">
+          <a href="#"><i class="fa-brands fa-linkedin"></i></a>
+          <a href="#"><i class="fa-brands fa-github"></i></a>
+        </div>
+      </div>
+      <div class="team-card">
+        <div class="team-img">
+          <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300&h=300&fit=crop&crop=face" alt="COO"/>
+        </div>
+        <h4>Bilal Mirza</h4>
+        <span>Chief Operations Officer</span>
+        <p>Logistics ninja. Responsible for every on-time delivery.</p>
+        <div class="team-socials">
+          <a href="#"><i class="fa-brands fa-linkedin"></i></a>
+          <a href="#"><i class="fa-brands fa-twitter"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PARTNERS -->
+<section class="partners-section section-pad">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-tag">Partners</p>
+      <h2>Trusted by <em>Pakistan's best</em></h2>
+    </div>
+    <div class="partners-grid">
+      <div class="partner-item"><i class="fa-solid fa-store"></i> Pizza Palace</div>
+      <div class="partner-item"><i class="fa-solid fa-store"></i> Broast House</div>
+      <div class="partner-item"><i class="fa-solid fa-store"></i> Biryani Corner</div>
+      <div class="partner-item"><i class="fa-solid fa-store"></i> Burger Lab</div>
+      <div class="partner-item"><i class="fa-solid fa-store"></i> Desi Dhaba</div>
+      <div class="partner-item"><i class="fa-solid fa-store"></i> Sweet Spot</div>
+    </div>
+  </div>
+</section>
+
+<!-- JOIN -->
+<section class="join-section section-pad">
+  <div class="container">
+    <div class="join-box">
+      <div class="join-text">
+        <p class="section-tag">Careers</p>
+        <h2>Join the <em>ZestRush</em> family</h2>
+        <p>We're always looking for passionate people who love food, technology, and solving real problems.</p>
+        <a href="contact.html" class="cta-btn">See Open Roles <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+      <div class="join-img">
+        <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=500&h=350&fit=crop" alt="team working"/>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo"><span class="logo-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2C9 2 6.5 3.5 5 6H19C17.5 3.5 15 2 12 2Z" fill="white" opacity="0.9"/><path d="M4 8C4 13.5 7.6 17.5 12 18C16.4 17.5 20 13.5 20 8H4Z" fill="white"/><path d="M10 20H14L13 22H11L10 20Z" fill="white" opacity="0.7"/><path d="M14.5 5L12.5 9H14L11.5 14L13 10H11.5L14.5 5Z" fill="#E63946"/></svg></span>Zest<span>Rush</span></div>
+        <p>Pakistan's fastest food delivery service.</p>
+        <div class="socials">
+          <a href="#"><i class="fa-brands fa-instagram"></i></a>
+          <a href="#"><i class="fa-brands fa-facebook"></i></a>
+          <a href="#"><i class="fa-brands fa-tiktok"></i></a>
+          <a href="#"><i class="fa-brands fa-twitter"></i></a>
+        </div>
+      </div>
+      <div class="footer-col"><h5>Company</h5><a href="about.html">About Us</a><a href="#">Careers</a><a href="#">Press</a></div>
+      <div class="footer-col"><h5>Explore</h5><a href="menu.html">Menu</a><a href="track.html">Track Order</a><a href="contact.html">Contact</a>
+  <a href="login.html" class="mobile-login-link"><i class="fa-regular fa-user"></i> Login / Sign Up</a></div>
+      <div class="footer-col"><h5>Legal</h5><a href="#">Privacy Policy</a><a href="#">Terms</a><a href="#">Refunds</a></div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 ZestRush. All rights reserved.</p></div>
+  </div>
+</footer>
+
+<button class="scroll-top" id="scrollTop"><i class="fa-solid fa-chevron-up"></i></button>
+<button class="scroll-bottom" id="scrollBottom"><i class="fa-solid fa-chevron-down"></i></button>
+
+<div class="chat-bubble" id="chatBubble" onclick="toggleChat()"><i class="fa-solid fa-comments"></i><span class="chat-dot"></span></div>
+<div class="chat-box" id="chatBox">
+  <div class="chat-head">
+    <div class="chat-agent"><div class="agent-avatar"><i class="fa-solid fa-headset"></i></div><div><strong>ZestRush Support</strong><small>Online now</small></div></div>
+    <button onclick="toggleChat()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="msg bot">👋 Hi! Want to know more about ZestRush?</div>
+  </div>
+  <div class="chat-quick">
+    <button onclick="quickReply('How do I partner with ZestRush?')">🤝 Partner With Us</button>
+    <button onclick="quickReply('Are there job openings?')">💼 Jobs</button>
+  </div>
+  <div class="chat-input">
+    <input type="text" id="chatInput" placeholder="Type a message..." onkeypress="chatEnter(event)"/>
+    <button onclick="sendChat()"><i class="fa-solid fa-paper-plane"></i></button>
+  </div>
+</div>
+
+
+<!-- NAV SEARCH OVERLAY -->
+<div class="nav-search-overlay" id="navSearchOverlay">
+  <div class="nav-search-inner">
+    <div class="nav-search-bar">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <select id="navSearchCat" class="nav-search-select">
+        <option value="all">All</option>
+        <option value="pizza">🍕 Pizza</option>
+        <option value="burger">🍔 Burger</option>
+        <option value="biryani">🍛 Biryani</option>
+        <option value="desi">🍲 Desi</option>
+        <option value="chinese">🥡 Chinese</option>
+        <option value="shawarma">🥙 Shawarma</option>
+        <option value="dessert">🍰 Desserts</option>
+        <option value="drinks">🥤 Drinks</option>
+      </select>
+      <div class="nav-search-divider"></div>
+      <input type="text" id="navSearchInput" placeholder="Search food, restaurants..." oninput="liveSearch()"/>
+      <button class="nav-search-go" onclick="goSearch()">Search</button>
+    </div>
+    <button class="nav-search-close" onclick="closeNavSearch()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="nav-search-suggestions" id="navSearchSuggestions"></div>
+</div>
+<script src="login-extra.js"></script>
+
+<script src="main.js"></script>
+</body>
+</html>

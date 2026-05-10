@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <script>document.documentElement.setAttribute("data-theme", localStorage.getItem("zr_theme") || "dark");</script>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg"/>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Track Order — ZestRush</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@600;700&family=Cabinet+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <style>
+    .track-panel { display: none; }
+    .track-panel.visible { display: grid; }
+    .map-pin-rider {
+      width:42px;height:42px;border-radius:50%;background:#E63946;border:3px solid #fff;
+      display:flex;align-items:center;justify-content:center;font-size:18px;
+      box-shadow:0 0 0 0 rgba(230,57,70,0.5);animation:rider-ping 1.8s ease-out infinite;
+    }
+    @keyframes rider-ping {
+      0%{box-shadow:0 0 0 0 rgba(230,57,70,0.55)}
+      70%{box-shadow:0 0 0 14px rgba(230,57,70,0)}
+      100%{box-shadow:0 0 0 0 rgba(230,57,70,0)}
+    }
+    .map-pin-home{width:42px;height:42px;border-radius:50%;background:#06d6a0;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 0 6px rgba(6,214,160,0.2);}
+    .map-pin-rest{width:42px;height:42px;border-radius:50%;background:#FFD166;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 0 6px rgba(255,209,102,0.2);}
+    .tl-step.done{border-left-color:var(--green,#06d6a0);}
+    .tl-step.active{border-left-color:var(--red,#E63946);}
+    .eta-big{font-family:var(--font-display,'Clash Display',sans-serif);font-size:2.6rem;font-weight:700;color:var(--green,#06d6a0);line-height:1;margin-bottom:2px;}
+    .eta-label{font-size:12px;color:var(--muted,#9aa3af);}
+    .live-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(230,57,70,0.12);border:1px solid rgba(230,57,70,0.35);color:var(--red,#E63946);font-size:12px;font-weight:600;padding:4px 12px;border-radius:100px;margin-bottom:1rem;}
+    .live-dot{width:7px;height:7px;border-radius:50%;background:var(--red,#E63946);animation:pulse 1.2s ease infinite;}
+    .track-not-found{text-align:center;padding:3rem 1rem;background:var(--dark3,#1a1a22);border:0.5px solid var(--border2,rgba(255,255,255,0.08));border-radius:var(--radius-lg,16px);margin-top:1rem;}
+    .track-not-found i{font-size:3rem;color:var(--muted,#9aa3af);margin-bottom:1rem;display:block;}
+    .track-not-found h3{font-size:1.3rem;margin-bottom:.5rem;}
+    .track-not-found p{color:var(--muted,#9aa3af);font-size:14px;}
+    .track-loading{text-align:center;padding:3rem 1rem;display:none;}
+    .track-loading.visible{display:block;}
+    .spin{width:44px;height:44px;border:3px solid var(--border2,rgba(255,255,255,0.08));border-top-color:var(--red,#E63946);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 1rem;}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .demo-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:1rem;}
+    .demo-chip{background:rgba(255,255,255,0.05);border:0.5px solid var(--border2,rgba(255,255,255,0.1));padding:6px 14px;border-radius:100px;font-size:12px;cursor:pointer;transition:background 0.2s;}
+    .demo-chip:hover{background:rgba(230,57,70,0.12);border-color:rgba(230,57,70,0.3);color:var(--red,#E63946);}
+  </style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="cursorFollower"></div>
+
+<nav class="navbar" id="navbar" role="navigation" aria-label="Main navigation">
+  <div class="nav-inner">
+    <a href="index.html" class="logo" aria-label="ZestRush Home">
+      <span class="logo-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2C9 2 6.5 3.5 5 6H19C17.5 3.5 15 2 12 2Z" fill="white" opacity="0.9"/><path d="M4 8C4 13.5 7.6 17.5 12 18C16.4 17.5 20 13.5 20 8H4Z" fill="white"/><path d="M10 20H14L13 22H11L10 20Z" fill="white" opacity="0.7"/><path d="M14.5 5L12.5 9H14L11.5 14L13 10H11.5L14.5 5Z" fill="#E63946"/></svg></span>
+      Zest<span>Rush</span>
+    </a>
+    <ul class="nav-links" role="list">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="menu.html">Menu</a></li>
+      <li><a href="track.html" class="active" aria-current="page">Track</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="nav-search-btn" onclick="openNavSearch()" aria-label="Open search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+
+      <!-- ★ NEW: DARK/LIGHT MODE TOGGLE ★ -->
+      <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle dark/light mode" title="Toggle dark/light mode">
+        <span class="theme-icon-sun" aria-hidden="true"><i class="fa-solid fa-sun"></i></span>
+        <span class="theme-icon-moon" aria-hidden="true"><i class="fa-solid fa-moon"></i></span>
+      </button>
+
+      <a href="login.html" class="login-btn"><i class="fa-regular fa-user" aria-hidden="true"></i> Login</a>
+      <a href="menu.html" class="cart-btn" aria-label="Cart, 0 items">
+        <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+        <span class="cart-count" id="cartCount" aria-live="polite">0</span>
+      </a>
+      <a href="menu.html" class="cta-btn">Order Now <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Toggle mobile menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu" role="navigation" aria-label="Mobile navigation">
+  <a href="index.html" aria-current="page">Home</a>
+  <a href="menu.html">Menu</a>
+  <a href="track.html" class="active" aria-current="page">Track</a>
+  <a href="about.html">About</a>
+  <a href="contact.html">Contact</a>
+  <a href="login.html" class="mobile-login-link"><i class="fa-regular fa-user" aria-hidden="true"></i> Login / Sign Up</a>
+</div>
+
+<section class="page-hero" id="top">
+  <div class="page-hero-bg"></div>
+  <div class="container">
+    <p class="section-tag">Live Tracking</p>
+    <h1>Track Your <em>Order</em></h1>
+    <p>Real-time updates on your food delivery</p>
+  </div>
+</section>
+
+<section class="track-section section-pad">
+  <div class="container">
+
+    <div class="track-search-box">
+      <div class="track-search-inner">
+        <i class="fa-solid fa-receipt"></i>
+        <input type="text" id="orderInput" placeholder="Enter Order ID (e.g. ZR-20479)" value="ZR-20479"/>
+        <button onclick="startTracking()">Track <i class="fa-solid fa-arrow-right"></i></button>
+      </div>
+      <div class="demo-chips">
+        <span class="demo-chip" onclick="loadDemo('ZR-20479')">🟡 ZR-20479 &mdash; On the Way</span>
+        <span class="demo-chip" onclick="loadDemo('ZR-11111')">🟠 ZR-11111 &mdash; Preparing</span>
+        <span class="demo-chip" onclick="loadDemo('ZR-22222')">🟢 ZR-22222 &mdash; Delivered</span>
+      </div>
+    </div>
+
+    <div class="track-loading" id="trackLoading">
+      <div class="spin"></div>
+      <p style="color:var(--muted,#9aa3af);font-size:14px;">Locating your order&hellip;</p>
+    </div>
+
+    <div class="track-panel" id="trackPanel">
+
+      <div class="track-left">
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:10px;">
+          <div class="live-badge"><div class="live-dot"></div> LIVE</div>
+          <div style="text-align:right;">
+            <div class="eta-big" id="etaBig">--</div>
+            <div class="eta-label" id="etaLabel">minutes away</div>
+          </div>
+        </div>
+
+        <div class="order-info-card">
+          <div class="order-id-row">
+            <span class="order-id-badge" id="orderIdBadge">Order #--</span>
+            <span class="order-eta-badge"><i class="fa-solid fa-circle eta-dot"></i> <span id="etaText">ETA: --</span></span>
+          </div>
+          <div class="order-items-mini" id="orderItemsMini"></div>
+          <div class="order-total-row">
+            <span>Total: <strong id="orderTotal">Rs. --</strong></span>
+            <span class="payment-badge" id="paymentBadge"><i class="fa-solid fa-money-bill"></i> Cash on Delivery</span>
+          </div>
+        </div>
+
+        <div class="timeline">
+          <div class="tl-step" id="step-confirmed">
+            <div class="tl-icon"><i class="fa-solid fa-check"></i></div>
+            <div class="tl-content"><h4>Order Confirmed</h4><p id="p-confirmed">Waiting&hellip;</p></div>
+          </div>
+          <div class="tl-step" id="step-preparing">
+            <div class="tl-icon"><i class="fa-solid fa-fire"></i></div>
+            <div class="tl-content"><h4>Preparing Your Food</h4><p id="p-preparing">Kitchen will start soon</p></div>
+          </div>
+          <div class="tl-step" id="step-onway">
+            <div class="tl-icon"><i class="fa-solid fa-motorcycle"></i></div>
+            <div class="tl-content">
+              <h4>On The Way</h4>
+              <p id="p-onway">Rider will pick up soon</p>
+              <div class="rider-card" id="riderCard" style="display:none;">
+                <div class="rider-av"><i class="fa-solid fa-user"></i></div>
+                <div>
+                  <strong id="riderName">--</strong>
+                  <span id="riderInfo">-- &bull; --</span>
+                </div>
+                <div class="rider-btns">
+                  <a href="tel:+923001234567" class="rider-btn call"><i class="fa-solid fa-phone"></i></a>
+                  <button class="rider-btn msg" onclick="toggleChat()"><i class="fa-solid fa-comment"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tl-step" id="step-delivered">
+            <div class="tl-icon"><i class="fa-solid fa-house"></i></div>
+            <div class="tl-content"><h4>Delivered</h4><p id="p-delivered">Expected soon</p></div>
+          </div>
+        </div>
+
+        <div class="delivery-progress">
+          <div class="dp-label"><span>Order Placed</span><span>Delivered</span></div>
+          <div class="dp-bar"><div class="dp-fill" id="dpFill" style="width:0%"></div></div>
+          <p class="dp-note" id="dpNote"><i class="fa-solid fa-fire-flame-curved"></i> Getting ready!</p>
+        </div>
+
+      </div>
+
+      <div class="track-right">
+        <div class="map-container">
+          <div id="map"></div>
+          <div class="map-overlay-card">
+            <div class="map-oc-icon"><i class="fa-solid fa-motorcycle"></i></div>
+            <div>
+              <strong id="mapRiderName">Rider</strong>
+              <span id="mapRiderSub">Locating&hellip;</span>
+            </div>
+          </div>
+        </div>
+        <div class="delivery-address">
+          <i class="fa-solid fa-location-dot"></i>
+          <div>
+            <strong>Delivering to:</strong>
+            <p id="deliveryAddr">--</p>
+          </div>
+          <a href="#" class="change-addr">Change</a>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-bottom" style="border-top:none;padding-top:1rem">
+      <p>&copy; 2026 ZestRush. All rights reserved. | <a href="index.html">Home</a> &middot; <a href="menu.html">Menu</a> &middot; <a href="contact.html">Contact</a>
+      <a href="login.html" class="mobile-login-link"><i class="fa-regular fa-user"></i> Login / Sign Up</a></p>
+    </div>
+  </div>
+</footer>
+
+<button class="scroll-top" id="scrollTop"><i class="fa-solid fa-chevron-up"></i></button>
+<button class="scroll-bottom" id="scrollBottom"><i class="fa-solid fa-chevron-down"></i></button>
+
+<div class="chat-bubble" id="chatBubble" onclick="toggleChat()"><i class="fa-solid fa-comments"></i><span class="chat-dot"></span></div>
+<div class="chat-box" id="chatBox">
+  <div class="chat-head">
+    <div class="chat-agent"><div class="agent-avatar"><i class="fa-solid fa-headset"></i></div><div><strong>ZestRush Support</strong><small>Online now</small></div></div>
+    <button onclick="toggleChat()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="msg bot">Need help with your order? Ask me anything!</div>
+  </div>
+  <div class="chat-quick">
+    <button onclick="quickReply('Where is my rider?')">Rider Location</button>
+    <button onclick="quickReply('My order is late')">Order Late</button>
+  </div>
+  <div class="chat-input">
+    <input type="text" id="chatInput" placeholder="Type a message..." onkeypress="chatEnter(event)"/>
+    <button onclick="sendChat()"><i class="fa-solid fa-paper-plane"></i></button>
+  </div>
+</div>
+
+<div class="nav-search-overlay" id="navSearchOverlay">
+  <div class="nav-search-inner">
+    <div class="nav-search-bar">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <select id="navSearchCat" class="nav-search-select">
+        <option value="all">All</option>
+        <option value="pizza">Pizza</option>
+        <option value="burger">Burger</option>
+        <option value="biryani">Biryani</option>
+        <option value="desi">Desi</option>
+        <option value="chinese">Chinese</option>
+        <option value="shawarma">Shawarma</option>
+        <option value="dessert">Desserts</option>
+        <option value="drinks">Drinks</option>
+      </select>
+      <div class="nav-search-divider"></div>
+      <input type="text" id="navSearchInput" placeholder="Search food, restaurants..." oninput="liveSearch()"/>
+      <button class="nav-search-go" onclick="goSearch()">Search</button>
+    </div>
+    <button class="nav-search-close" onclick="closeNavSearch()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="nav-search-suggestions" id="navSearchSuggestions"></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="login-extra.js"></script>
+<script src="main.js"></script>
+<script>
+// ═══════════════════════════════════════════════════
+//  ZestRush Live Tracking — Full simulation engine
+// ═══════════════════════════════════════════════════
+
+var DEMO_ORDERS = {
+  'ZR-20479': {
+    id:'ZR-20479', status:'on_the_way',
+    items:[
+      {name:'Wood-fired Margherita',price:850,qty:1,img:'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=80&h=80&fit=crop'},
+      {name:'Dum Chicken Biryani',  price:450,qty:1,img:'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=80&h=80&fit=crop'},
+      {name:'Mango Lassi',          price:180,qty:2,img:'https://images.unsplash.com/photo-1570197788417-0e82375c9371?w=80&h=80&fit=crop'},
+    ],
+    total:1660, address:'House 42, Street 7, Model Town, Lahore', paid:true,
+    rider:{name:'Imran Bhai',rating:4.9,vehicle:'Honda CD-70',phone:'+92 300 1234567'},
+    routeProgress:10,
+    confirmedAt:Date.now()-10*60000, preparingAt:Date.now()-8*60000, onwayAt:Date.now()-4*60000, deliveredAt:null
+  },
+  'ZR-11111': {
+    id:'ZR-11111', status:'preparing',
+    items:[
+      {name:'Smash Double Burger',price:950,qty:2,img:'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=80&h=80&fit=crop'},
+      {name:'Spicy Zinger',       price:550,qty:1,img:'https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=80&h=80&fit=crop'},
+    ],
+    total:2450, address:'Block C, Phase 5, DHA, Lahore', paid:false,
+    rider:{name:'Salman Ali',rating:4.8,vehicle:'Suzuki GR-150',phone:'+92 300 9876543'},
+    routeProgress:0,
+    confirmedAt:Date.now()-5*60000, preparingAt:Date.now()-3*60000, onwayAt:null, deliveredAt:null
+  },
+  'ZR-22222': {
+    id:'ZR-22222', status:'delivered',
+    items:[
+      {name:'Karahi Gosht',   price:680,qty:1,img:'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=80&h=80&fit=crop'},
+      {name:'Gulab Jamun Box',price:250,qty:2,img:'https://images.unsplash.com/photo-1551024601-bec78aea704b?w=80&h=80&fit=crop'},
+    ],
+    total:1180, address:'Gulberg III, Lahore', paid:true,
+    rider:{name:'Bilal Ahmed',rating:4.7,vehicle:'Honda 125',phone:'+92 300 1122334'},
+    routeProgress:17,
+    confirmedAt:Date.now()-60*60000, preparingAt:Date.now()-55*60000, onwayAt:Date.now()-48*60000, deliveredAt:Date.now()-32*60000
+  }
+};
+
+var ROUTE = [
+  [31.5204,74.3587],[31.5185,74.3560],[31.5165,74.3530],
+  [31.5140,74.3505],[31.5115,74.3475],[31.5090,74.3450],
+  [31.5060,74.3428],[31.5030,74.3408],[31.5005,74.3388],
+  [31.4980,74.3368],[31.4958,74.3350],[31.4935,74.3333],
+  [31.4913,74.3318],[31.4895,74.3306],[31.4880,74.3295],
+  [31.4871,74.3287],[31.4869,74.3283],[31.4877,74.3290]
+];
+var REST=[31.5204,74.3587], HOME=[31.4877,74.3290];
+
+var liveMap=null, riderMarker=null, travelLine=null, tickTimer=null, currentOrder=null;
+
+function fmtTime(ts){
+  if(!ts) return '--';
+  return new Date(ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+}
+function sRank(s){ return {confirmed:0,preparing:1,on_the_way:2,delivered:3}[s]??-1; }
+
+function makeIcons(){
+  return {
+    rider: L.divIcon({html:'<div class="map-pin-rider">🛵</div>',iconSize:[42,42],iconAnchor:[21,21],className:''}),
+    home:  L.divIcon({html:'<div class="map-pin-home">🏠</div>', iconSize:[42,42],iconAnchor:[21,21],className:''}),
+    rest:  L.divIcon({html:'<div class="map-pin-rest">🍽</div>', iconSize:[42,42],iconAnchor:[21,21],className:''})
+  };
+}
+
+function initMap(order){
+  if(liveMap){liveMap.remove();liveMap=null;riderMarker=null;travelLine=null;}
+  document.getElementById('map').innerHTML='';
+  liveMap=L.map('map',{zoomControl:true}).setView(REST,13);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
+    attribution:'© OpenStreetMap © CARTO',maxZoom:19
+  }).addTo(liveMap);
+  var ic=makeIcons();
+  L.marker(REST,{icon:ic.rest}).addTo(liveMap).bindPopup('<b>ZestRush Kitchen</b><br>Gulberg III');
+  L.marker(HOME,{icon:ic.home}).addTo(liveMap).bindPopup('<b>Your Address</b><br>'+order.address);
+  L.polyline(ROUTE,{color:'rgba(255,255,255,0.1)',weight:3,dashArray:'6,6'}).addTo(liveMap);
+  travelLine=L.polyline([],{color:'#E63946',weight:4,opacity:0.85}).addTo(liveMap);
+  var sp=ROUTE[Math.min(order.routeProgress,ROUTE.length-1)];
+  riderMarker=L.marker(sp,{icon:ic.rider}).addTo(liveMap).bindPopup('<b>'+order.rider.name+'</b><br>Your rider!');
+  liveMap.fitBounds(L.latLngBounds([REST,HOME,sp]).pad(0.3));
+}
+
+function renderOrder(o){
+  document.getElementById('orderIdBadge').textContent='Order #'+o.id;
+  document.getElementById('orderTotal').textContent='Rs. '+o.total.toLocaleString();
+  document.getElementById('deliveryAddr').textContent=o.address;
+  document.getElementById('paymentBadge').innerHTML=o.paid
+    ?'<i class="fa-solid fa-credit-card"></i> Paid Online'
+    :'<i class="fa-solid fa-money-bill"></i> Cash on Delivery';
+  var html='';
+  o.items.slice(0,3).forEach(function(it){
+    html+='<img src="'+it.img+'" alt="'+it.name+'" title="'+it.name+' x'+it.qty+'"/>';
+  });
+  if(o.items.length>3) html+='<div class="more-items">+'+(o.items.length-3)+'</div>';
+  document.getElementById('orderItemsMini').innerHTML=html;
+  document.getElementById('riderName').textContent=o.rider.name;
+  document.getElementById('riderInfo').textContent='⭐ '+o.rider.rating+' • '+o.rider.vehicle;
+  document.getElementById('mapRiderName').textContent=o.rider.name;
+  if(o.confirmedAt) document.getElementById('p-confirmed').innerHTML='Received at <strong>'+fmtTime(o.confirmedAt)+'</strong>';
+  if(o.preparingAt) document.getElementById('p-preparing').innerHTML='Kitchen started at <strong>'+fmtTime(o.preparingAt)+'</strong>';
+  if(o.onwayAt)     document.getElementById('p-onway').innerHTML='Rider picked up • <strong>'+fmtTime(o.onwayAt)+'</strong>';
+  if(o.deliveredAt) document.getElementById('p-delivered').innerHTML='Delivered at <strong>'+fmtTime(o.deliveredAt)+'</strong> 🎉';
+}
+
+function applyStatus(o){
+  var rank=sRank(o.status);
+  ['step-confirmed','step-preparing','step-onway','step-delivered'].forEach(function(id,i){
+    var el=document.getElementById(id);
+    el.classList.remove('done','active','waiting');
+    if(i<rank) el.classList.add('done');
+    else if(i===rank) el.classList.add('active');
+    else el.classList.add('waiting');
+  });
+  document.getElementById('riderCard').style.display=
+    (o.status==='on_the_way'||o.status==='delivered')?'flex':'none';
+  var ratio=o.routeProgress/Math.max(1,ROUTE.length-1);
+  var pct=0;
+  if(o.status==='confirmed') pct=8;
+  else if(o.status==='preparing') pct=28;
+  else if(o.status==='on_the_way') pct=50+ratio*45;
+  else if(o.status==='delivered') pct=100;
+  document.getElementById('dpFill').style.width=pct.toFixed(1)+'%';
+  var remaining=Math.max(0,ROUTE.length-1-o.routeProgress);
+  var eta=0;
+  if(o.status==='confirmed') eta=28;
+  else if(o.status==='preparing') eta=22;
+  else if(o.status==='on_the_way') eta=Math.max(1,Math.round(remaining*1.3));
+  document.getElementById('etaBig').textContent=o.status==='delivered'?'✓':eta;
+  document.getElementById('etaLabel').textContent=o.status==='delivered'?'delivered!':'minutes away';
+  document.getElementById('etaText').textContent=o.status==='delivered'?'Delivered':('ETA: '+eta+' min');
+  var sub=o.status==='delivered'?'Order delivered! 🎉':o.status==='on_the_way'?(eta+' min away • En route'):'Getting ready in kitchen';
+  document.getElementById('mapRiderSub').textContent=sub;
+  var notes={
+    confirmed:'✅ Order confirmed! Kitchen getting ready.',
+    preparing:'🔥 Your food is sizzling in the kitchen!',
+    on_the_way:'🛵 Rider is on the way to you!',
+    delivered:'🎉 Delivered! Enjoy your meal.'
+  };
+  document.getElementById('dpNote').innerHTML=notes[o.status]||'';
+  if(travelLine){
+    travelLine.setLatLngs(ROUTE.slice(0,o.routeProgress+1));
+  }
+  if(riderMarker&&ROUTE[o.routeProgress]){
+    riderMarker.setLatLng(ROUTE[o.routeProgress]);
+  }
+}
+
+function startTick(o){
+  if(tickTimer){clearInterval(tickTimer);tickTimer=null;}
+  if(o.status==='delivered') return;
+  tickTimer=setInterval(function(){
+    var c=currentOrder; if(!c) return;
+    if(c.status==='confirmed'){
+      c.status='preparing'; c.preparingAt=c.preparingAt||Date.now();
+      document.getElementById('p-preparing').innerHTML='Kitchen started at <strong>'+fmtTime(c.preparingAt)+'</strong>';
+      applyStatus(c); return;
+    }
+    if(c.status==='preparing'){
+      c._pt=(c._pt||0)+1;
+      if(c._pt>=3){
+        c.status='on_the_way'; c.onwayAt=c.onwayAt||Date.now();
+        document.getElementById('p-onway').innerHTML='Rider picked up • <strong>'+fmtTime(c.onwayAt)+'</strong>';
+        applyStatus(c);
+      } return;
+    }
+    if(c.status==='on_the_way'){
+      if(c.routeProgress<ROUTE.length-1){ c.routeProgress++; applyStatus(c); }
+      else{
+        c.status='delivered'; c.deliveredAt=Date.now();
+        document.getElementById('p-delivered').innerHTML='Delivered at <strong>'+fmtTime(c.deliveredAt)+'</strong> 🎉';
+        applyStatus(c); clearInterval(tickTimer); tickTimer=null;
+      }
+    }
+  },2500);
+}
+
+function loadOrder(orderId){
+  if(tickTimer){clearInterval(tickTimer);tickTimer=null;}
+  document.getElementById('trackLoading').classList.add('visible');
+  document.getElementById('trackPanel').classList.remove('visible');
+  var nf=document.getElementById('notFoundMsg'); if(nf) nf.remove();
+  setTimeout(function(){
+    document.getElementById('trackLoading').classList.remove('visible');
+    var raw=DEMO_ORDERS[orderId.toUpperCase()];
+    if(!raw){
+      var div=document.createElement('div');
+      div.id='notFoundMsg'; div.className='track-not-found';
+      div.innerHTML='<i class="fa-solid fa-circle-exclamation"></i><h3>Order Not Found</h3><p>No order with ID <strong>"'+orderId+'"</strong>.<br>Try: ZR-20479 &bull; ZR-11111 &bull; ZR-22222</p>';
+      document.querySelector('.track-search-box').after(div);
+      return;
+    }
+    currentOrder=JSON.parse(JSON.stringify(raw));
+    document.getElementById('trackPanel').classList.add('visible');
+    initMap(currentOrder);
+    renderOrder(currentOrder);
+    applyStatus(currentOrder);
+    startTick(currentOrder);
+    setTimeout(function(){
+      document.getElementById('trackPanel').scrollIntoView({behavior:'smooth',block:'start'});
+    },200);
+  },900);
+}
+
+function startTracking(){
+  var v=(document.getElementById('orderInput').value||'').trim();
+  loadOrder(v||'ZR-20479');
+}
+function loadDemo(id){
+  document.getElementById('orderInput').value=id;
+  loadOrder(id);
+}
+window.trackOrder=startTracking;
+
+window.addEventListener('load',function(){
+  var p=new URLSearchParams(window.location.search);
+  var id=p.get('order')||'ZR-20479';
+  document.getElementById('orderInput').value=id;
+  loadOrder(id);
+});
+</script>
+</body>
+</html>

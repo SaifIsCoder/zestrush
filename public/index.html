@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <script>document.documentElement.setAttribute("data-theme", localStorage.getItem("zr_theme") || "dark");</script>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="ZestRush — Lahore's fastest food delivery. 500+ restaurants, 30-minute guaranteed delivery."/>
+  <meta name="theme-color" content="#E63946"/>
+  <title>ZestRush — Fastest Food Delivery in Lahore</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg"/>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@600;700&family=Cabinet+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="login-extra.css"/>
+</head>
+<body>
+
+<!-- ACCESSIBILITY: Skip to main content -->
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<!-- ACCESSIBILITY PANEL TOGGLE -->
+<button class="a11y-toggle" onclick="toggleA11y()" aria-label="Accessibility options" aria-expanded="false" id="a11yToggle">
+  <i class="fa-solid fa-universal-access"></i>
+</button>
+<div class="a11y-panel" id="a11yPanel" role="dialog" aria-label="Accessibility settings">
+  <h3><i class="fa-solid fa-universal-access"></i> Accessibility</h3>
+  <div class="a11y-btn-group">
+    <div class="a11y-item">
+      <span>Font Size</span>
+      <div class="a11y-controls">
+        <button class="a11y-ctrl" onclick="changeFont(-1)" aria-label="Decrease font size">A-</button>
+        <button class="a11y-ctrl" onclick="changeFont(1)" aria-label="Increase font size">A+</button>
+      </div>
+    </div>
+    <div class="a11y-item">
+      <span>High Contrast</span>
+      <div class="a11y-toggle-switch" id="contrastSwitch" onclick="toggleContrast()" role="switch" aria-checked="false" tabindex="0"></div>
+    </div>
+    <div class="a11y-item">
+      <span>Dyslexia Font</span>
+      <div class="a11y-toggle-switch" id="dyslexiaSwitch" onclick="toggleDyslexia()" role="switch" aria-checked="false" tabindex="0"></div>
+    </div>
+    <div class="a11y-item">
+      <span>Large Cursor</span>
+      <div class="a11y-toggle-switch" id="cursorSwitch" onclick="toggleCursorSize()" role="switch" aria-checked="false" tabindex="0"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor" aria-hidden="true"></div>
+<div class="cursor-follower" id="cursorFollower" aria-hidden="true"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar" role="navigation" aria-label="Main navigation">
+  <div class="nav-inner">
+    <a href="index.html" class="logo" aria-label="ZestRush Home">
+      <span class="logo-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2C9 2 6.5 3.5 5 6H19C17.5 3.5 15 2 12 2Z" fill="white" opacity="0.9"/><path d="M4 8C4 13.5 7.6 17.5 12 18C16.4 17.5 20 13.5 20 8H4Z" fill="white"/><path d="M10 20H14L13 22H11L10 20Z" fill="white" opacity="0.7"/><path d="M14.5 5L12.5 9H14L11.5 14L13 10H11.5L14.5 5Z" fill="#E63946"/></svg></span>
+      Zest<span>Rush</span>
+    </a>
+    <ul class="nav-links" role="list">
+      <li><a href="index.html" class="active" aria-current="page">Home</a></li>
+      <li><a href="menu.html">Menu</a></li>
+      <li><a href="track.html">Track</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="nav-search-btn" onclick="openNavSearch()" aria-label="Open search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+
+      <!-- ★ NEW: DARK/LIGHT MODE TOGGLE ★ -->
+      <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle dark/light mode" title="Toggle dark/light mode">
+        <span class="theme-icon-sun" aria-hidden="true"><i class="fa-solid fa-sun"></i></span>
+        <span class="theme-icon-moon" aria-hidden="true"><i class="fa-solid fa-moon"></i></span>
+      </button>
+
+      <a href="login.html" class="login-btn"><i class="fa-regular fa-user" aria-hidden="true"></i> Login</a>
+      <a href="menu.html" class="cart-btn" aria-label="Cart, 0 items">
+        <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+        <span class="cart-count" id="cartCount" aria-live="polite">0</span>
+      </a>
+      <a href="menu.html" class="cta-btn">Order Now <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Toggle mobile menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu" role="navigation" aria-label="Mobile navigation">
+  <a href="index.html" aria-current="page">Home</a>
+  <a href="menu.html">Menu</a>
+  <a href="track.html">Track</a>
+  <a href="about.html">About</a>
+  <a href="contact.html">Contact</a>
+  <a href="login.html" class="mobile-login-link"><i class="fa-regular fa-user" aria-hidden="true"></i> Login / Sign Up</a>
+</div>
+
+<!-- MAIN CONTENT -->
+<main id="main-content">
+
+<!-- HERO -->
+<section class="hero" id="top" aria-label="Hero section">
+  <div class="hero-bg" aria-hidden="true">
+    <div class="grain"></div>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-left">
+      <div class="badge-pill reveal"><i class="fa-solid fa-bolt" aria-hidden="true"></i> 30-Min Delivery Guaranteed</div>
+      <h1 class="hero-title reveal reveal-delay-1">
+        Crave it.<br>
+        <span class="stroke-text">Order it.</span><br>
+        Devour it.
+      </h1>
+      <p class="hero-sub reveal reveal-delay-2">From Lahore's best kitchens to your doorstep — piping hot, blazing fast. 500+ restaurants, one tap away.</p>
+      <div class="hero-search reveal reveal-delay-3" role="search">
+        <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+        <input type="text" placeholder="Enter your delivery address..." aria-label="Delivery address"/>
+        <button type="button">Find Food</button>
+      </div>
+      <div class="hero-stats reveal">
+        <div class="h-stat"><strong>500+</strong><span>Restaurants</span></div>
+        <div class="h-divider" aria-hidden="true"></div>
+        <div class="h-stat"><strong>2M+</strong><span>Orders</span></div>
+        <div class="h-divider" aria-hidden="true"></div>
+        <div class="h-stat"><strong>4.9★</strong><span>Rating</span></div>
+      </div>
+    </div>
+    <div class="hero-right" aria-hidden="true">
+      <div class="hero-card-stack">
+        <div class="food-card-hero">
+          <img src="images/pizza.jpg" alt="Pizza"/>
+          <div class="food-card-hero-body"><h4>Wood-fired Margherita</h4><p>Rs. 850 · 20 min</p></div>
+        </div>
+        <div class="food-card-hero">
+          <img src="images/burger.jpg" alt="Burger"/>
+          <div class="food-card-hero-body"><h4>Smash Burger</h4><p>Rs. 950 · 18 min</p></div>
+        </div>
+        <div class="food-card-hero">
+          <img src="images/biryani.jpg" alt="Biryani"/>
+          <div class="food-card-hero-body"><h4>Dum Biryani</h4><p>Rs. 450 · 25 min</p></div>
+        </div>
+        <div class="float-badge top"><i class="fa-solid fa-fire"></i> Hot & Fresh</div>
+        <div class="float-badge bot"><i class="fa-solid fa-clock"></i> 18 min ETA</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="categories-section section-pad" aria-label="Food categories">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <p class="section-tag">Browse</p>
+        <h2>Explore <em>Cuisines</em></h2>
+      </div>
+      <a href="menu.html" class="see-all">See All <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="categories-scroll" role="list" aria-label="Food category filters">
+      <a href="menu.html?cat=all" class="cat-card active" role="listitem">
+        <span class="cat-icon" aria-hidden="true">🍽️</span>
+        <span class="cat-name">All</span>
+      </a>
+      <a href="menu.html?cat=pizza" class="cat-card" role="listitem">
+        <span class="cat-icon" aria-hidden="true">🍕</span>
+        <span class="cat-name">Pizza</span>
+      </a>
+      <a href="menu.html?cat=burger" class="cat-card" role="listitem">
+        <span class="cat-icon" aria-hidden="true">🍔</span>
+        <span class="cat-name">Burger</span>
+      </a>
+      <a href="menu.html?cat=biryani" class="cat-card" role="listitem">
+        <span class="cat-icon" aria-hidden="true">🍛</span>
+        <span class="cat-name">Biryani</span>
+      </a>
+      <a href="menu.html?cat=desi" class="cat-card" role="listitem">
+        <span class="cat-icon" aria-hidden="true">🧆</span>
+        <span class="cat-name">Desi</span>
+      </a>
+      <a href="menu.html?cat=shawarma" class="cat-card" role="listitem">
+        <span class="cat-icon" aria-hidden="true">🥙</span>
+        <span class="cat-name">Shawarma</span>
+      </a>
+      <a href="menu.html?cat=chinese" class="cat-card" role="listitem">
+        <span class="cat-icon" aria-hidden="true">🥡</span>
+        <span class="cat-name">Chinese</span>
+      </a>
+      <a href="menu.html?cat=drinks" class="cat-card" role="listitem">
+        <span class="cat-icon" aria-hidden="true">🥤</span>
+        <span class="cat-name">Drinks</span>
+      </a>
+      <a href="menu.html?cat=dessert" class="cat-card" role="listitem">
+        <span class="cat-icon" aria-hidden="true">🍰</span>
+        <span class="cat-name">Desserts</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED ITEMS -->
+<section class="featured-section" aria-label="Featured dishes">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <p class="section-tag">Top Picks</p>
+        <h2>Today's <em>Favourites</em></h2>
+      </div>
+      <a href="menu.html" class="see-all">Full Menu <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="featured-grid" id="featuredGrid">
+      <!-- Loaded dynamically from API -->
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" aria-label="How it works">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <p class="section-tag">Simple</p>
+        <h2>How It <em>Works</em></h2>
+      </div>
+    </div>
+    <div class="how-grid">
+      <div class="how-card reveal">
+        <div class="how-num" aria-hidden="true">1</div>
+        <div class="how-icon" aria-hidden="true">📍</div>
+        <h3>Choose Your Location</h3>
+        <p>Enter your delivery address and we'll show you all nearby restaurants and cuisine options.</p>
+      </div>
+      <div class="how-card reveal reveal-delay-1">
+        <div class="how-num" aria-hidden="true">2</div>
+        <div class="how-icon" aria-hidden="true">🍔</div>
+        <h3>Pick Your Food</h3>
+        <p>Browse 500+ dishes across 8 categories. Filter by cuisine, price, rating, and delivery time.</p>
+      </div>
+      <div class="how-card reveal reveal-delay-2">
+        <div class="how-num" aria-hidden="true">3</div>
+        <div class="how-icon" aria-hidden="true">💳</div>
+        <h3>Pay Your Way</h3>
+        <p>Cash on delivery, card, JazzCash or EasyPaisa — pick whatever is easiest for you.</p>
+      </div>
+      <div class="how-card reveal reveal-delay-3">
+        <div class="how-num" aria-hidden="true">4</div>
+        <div class="how-icon" aria-hidden="true">🚴</div>
+        <h3>Fast Delivery</h3>
+        <p>Track your rider in real-time on a live map. Your food arrives hot in under 30 minutes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROMO BANNER -->
+<div class="container">
+  <div class="promo-banner reveal" aria-label="Promotional offer">
+    <div class="promo-left">
+      <h2>First Order?<br>Get 30% Off!</h2>
+      <p>Use code <strong>ZESTFIRST</strong> at checkout</p>
+    </div>
+    <div class="promo-right">
+      <a href="menu.html" class="promo-btn white">Order Now</a>
+      <a href="login.html" class="promo-btn outline">Sign Up Free</a>
+    </div>
+  </div>
+</div>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials-section" aria-label="Customer reviews">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <p class="section-tag">Reviews</p>
+        <h2>What Customers <em>Say</em></h2>
+      </div>
+    </div>
+    <div class="testimonials-grid">
+      <article class="testi-card reveal">
+        <div class="testi-stars" aria-label="5 stars">★★★★★</div>
+        <p class="testi-text">"Ordered biryani at 11pm and it arrived in 22 minutes piping hot. Absolutely unreal service. ZestRush is the only app I need."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" aria-hidden="true">👨</div>
+          <div><div class="testi-name">Ahmed Raza</div><div class="testi-date">Lahore · 2 days ago</div></div>
+        </div>
+      </article>
+      <article class="testi-card reveal reveal-delay-1">
+        <div class="testi-stars" aria-label="5 stars">★★★★★</div>
+        <p class="testi-text">"The shawarma roll from ZestRush was the best I've had in years. Fresh ingredients, huge portions, and the delivery guy was super friendly!"</p>
+        <div class="testi-author">
+          <div class="testi-avatar" aria-hidden="true">👩</div>
+          <div><div class="testi-name">Fatima Malik</div><div class="testi-date">Gulberg · 1 week ago</div></div>
+        </div>
+      </article>
+      <article class="testi-card reveal reveal-delay-2">
+        <div class="testi-stars" aria-label="4 stars">★★★★☆</div>
+        <p class="testi-text">"Live tracking is a game changer. I could literally watch my rider come to my door. Order arrived 5 minutes before the ETA. Loved it!"</p>
+        <div class="testi-author">
+          <div class="testi-avatar" aria-hidden="true">👨‍💼</div>
+          <div><div class="testi-name">Usman Tariq</div><div class="testi-date">DHA · 3 days ago</div></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="footer" role="contentinfo">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="logo">
+          <span class="logo-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2C9 2 6.5 3.5 5 6H19C17.5 3.5 15 2 12 2Z" fill="white" opacity="0.9"/><path d="M4 8C4 13.5 7.6 17.5 12 18C16.4 17.5 20 13.5 20 8H4Z" fill="white"/><path d="M10 20H14L13 22H11L10 20Z" fill="white" opacity="0.7"/><path d="M14.5 5L12.5 9H14L11.5 14L13 10H11.5L14.5 5Z" fill="#E63946"/></svg></span>
+          Zest<span>Rush</span>
+        </a>
+        <p>Lahore's fastest food delivery platform. From your favourite local kitchens to your door in 30 minutes or less.</p>
+        <div class="footer-social" aria-label="Social media links">
+          <a href="#" class="social-btn" aria-label="Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+          <a href="#" class="social-btn" aria-label="Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
+          <a href="#" class="social-btn" aria-label="Twitter"><i class="fa-brands fa-x-twitter" aria-hidden="true"></i></a>
+          <a href="#" class="social-btn" aria-label="TikTok"><i class="fa-brands fa-tiktok" aria-hidden="true"></i></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h5>Quick Links</h5>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="menu.html">Menu</a></li>
+          <li><a href="track.html">Track Order</a></li>
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Support</h5>
+        <ul>
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Refund Policy</a></li>
+          <li><a href="contact.html">Help Centre</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Download App</h5>
+        <div class="app-badges">
+          <a href="#" class="app-badge"><i class="fa-brands fa-apple" aria-hidden="true"></i><div><small>Available on</small><br><strong>App Store</strong></div></a>
+          <a href="#" class="app-badge"><i class="fa-brands fa-google-play" aria-hidden="true"></i><div><small>Get it on</small><br><strong>Google Play</strong></div></a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 ZestRush. All rights reserved.</p>
+      <p>Made with ❤️ in Lahore, Pakistan</p>
+    </div>
+  </div>
+</footer>
+
+<!-- SCROLL BUTTONS -->
+<button class="scroll-top" id="scrollTop" aria-label="Scroll to top"><i class="fa-solid fa-chevron-up" aria-hidden="true"></i></button>
+<button class="scroll-bottom" id="scrollBottom" aria-label="Scroll to bottom"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+
+<!-- CHATBOT -->
+<button class="chat-bubble" id="chatBubble" onclick="toggleChat()" aria-label="Open chat support" aria-expanded="false">
+  <i class="fa-solid fa-comments" aria-hidden="true"></i>
+  <span class="chat-dot" aria-hidden="true"></span>
+</button>
+<div class="chat-box" id="chatBox" role="dialog" aria-label="ZestRush chat support" aria-hidden="true">
+  <div class="chat-head">
+    <div class="chat-agent">
+      <div class="agent-avatar" aria-hidden="true"><i class="fa-solid fa-headset"></i></div>
+      <div><strong>ZestRush Support</strong><small>Online now · AI Powered</small></div>
+    </div>
+    <button onclick="toggleChat()" aria-label="Close chat"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+  </div>
+  <div class="chat-messages" id="chatMessages" aria-live="polite" aria-label="Chat messages">
+    <div class="msg bot">👋 Hello! I'm the ZestRush AI assistant. Ask me about our menu, delivery times, or anything else!</div>
+  </div>
+  <div class="chat-quick" aria-label="Quick reply options">
+    <button onclick="quickReply('What is today\'s special?')">🍽 Today's Special</button>
+    <button onclick="quickReply('Do you have vegetarian options?')">🥗 Veg Options</button>
+    <button onclick="quickReply('How fast is delivery?')">⚡ Delivery time</button>
+  </div>
+  <div class="chat-input">
+    <input type="text" id="chatInput" placeholder="Type a message..." onkeypress="chatEnter(event)" aria-label="Chat message input"/>
+    <button onclick="sendChat()" aria-label="Send message"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
+  </div>
+</div>
+
+<!-- NAV SEARCH OVERLAY -->
+<div class="nav-search-overlay" id="navSearchOverlay" role="search" aria-label="Search food and restaurants">
+  <div class="nav-search-inner">
+    <div class="nav-search-bar">
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      <select id="navSearchCat" class="nav-search-select" aria-label="Filter by category">
+        <option value="all">All Categories</option>
+        <option value="pizza">🍕 Pizza</option>
+        <option value="burger">🍔 Burger</option>
+        <option value="biryani">🍛 Biryani</option>
+        <option value="desi">🧆 Desi</option>
+        <option value="chinese">🥡 Chinese</option>
+        <option value="shawarma">🥙 Shawarma</option>
+        <option value="dessert">🍰 Desserts</option>
+        <option value="drinks">🥤 Drinks</option>
+      </select>
+      <div class="nav-search-divider" aria-hidden="true"></div>
+      <input type="text" id="navSearchInput" placeholder="Search food, restaurants..." oninput="liveSearch()" aria-label="Search query"/>
+      <button class="nav-search-go" onclick="goSearch()">Search</button>
+    </div>
+    <button class="nav-search-close" onclick="closeNavSearch()" aria-label="Close search"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+  </div>
+  <div class="nav-search-suggestions" id="navSearchSuggestions"></div>
+</div>
+
+<script src="login-extra.js"></script>
+<script src="main.js"></script>
+<script>
+// Load featured items on homepage
+async function loadFeatured() {
+  const grid = document.getElementById('featuredGrid');
+  if (!grid) return;
+  try {
+    const data = await apiFetch('/menu?limit=6');
+    const items = (data.items || []).slice(0, 6);
+    if (!items.length) {
+      grid.innerHTML = getFallbackCards();
+      return;
+    }
+    grid.innerHTML = items.map(item => `
+      <article class="food-card reveal" data-cat="${item.category}">
+        <div class="fc-img">
+          <img src="${item.image || 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&h=250&fit=crop'}" 
+               alt="${item.name}" loading="lazy"/>
+          ${item.badge ? `<span class="fc-badge ${item.badge === '🔥 Hot' ? 'hot' : item.badge.includes('Best') ? 'best' : ''}" aria-label="${item.badge}">${item.badge}</span>` : ''}
+          <div class="fc-overlay"><button class="quick-add-btn" onclick="addToCart('${item.name}',${item.price})">Add to Cart</button></div>
+        </div>
+        <div class="fc-body">
+          <div class="fc-top">
+            <h3>${item.name}</h3>
+            <span class="fc-rating" aria-label="${item.rating} stars">⭐ ${item.rating}</span>
+          </div>
+          <p>${item.description}</p>
+          <div class="fc-foot">
+            <span class="fc-price">Rs. ${item.price.toLocaleString()}</span>
+            <span class="fc-time"><i class="fa-regular fa-clock" aria-hidden="true"></i> ${item.prepMinutes} min</span>
+            <button class="fc-add" onclick="addToCart('${item.name}',${item.price})" aria-label="Add ${item.name} to cart"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </article>
+    `).join('');
+    revealOnScroll();
+  } catch {
+    grid.innerHTML = getFallbackCards();
+  }
+}
+function getFallbackCards() {
+  const items = [
+    {name:'Wood-fired Margherita',price:850,cat:'pizza',rating:4.9,time:20,img:'images/pizza.jpg',badge:'hot',desc:'Fresh mozzarella, basil & tomato sauce'},
+    {name:'Smash Double Burger',price:950,cat:'burger',rating:4.8,time:18,img:'images/burger.jpg',badge:'best',desc:'Double patty, cheddar, pickles & secret sauce'},
+    {name:'Dum Chicken Biryani',price:450,cat:'biryani',rating:4.9,time:25,img:'images/biryani.jpg',badge:'',desc:'Slow-cooked in sealed deg with aromatic spices'},
+    {name:'Karahi Gosht',price:680,cat:'desi',rating:4.7,time:35,img:'images/karahi.jpg',badge:'',desc:'Tender mutton in rich tomato-onion masala'},
+    {name:'Mango Lassi',price:180,cat:'drinks',rating:4.9,time:5,img:'images/lassi.jpg',badge:'',desc:'Creamy chilled mango yogurt drink'},
+    {name:'Gulab Jamun Box',price:250,cat:'dessert',rating:4.8,time:10,img:'images/gulabjamun.jpg',badge:'best',desc:'Soft milk-solid sweets in sugar syrup (12 pcs)'},
+  ];
+  return items.map(i => `
+    <article class="food-card reveal" data-cat="${i.cat}">
+      <div class="fc-img">
+        <img src="${i.img}" alt="${i.name}" loading="lazy"/>
+        ${i.badge === 'hot' ? '<span class="fc-badge hot">🔥 Hot</span>' : i.badge === 'best' ? '<span class="fc-badge best">★ Best Seller</span>' : ''}
+        <div class="fc-overlay"><button class="quick-add-btn" onclick="addToCart('${i.name}',${i.price})">Add to Cart</button></div>
+      </div>
+      <div class="fc-body">
+        <div class="fc-top"><h3>${i.name}</h3><span class="fc-rating">⭐ ${i.rating}</span></div>
+        <p>${i.desc}</p>
+        <div class="fc-foot">
+          <span class="fc-price">Rs. ${i.price.toLocaleString()}</span>
+          <span class="fc-time"><i class="fa-regular fa-clock"></i> ${i.time} min</span>
+          <button class="fc-add" onclick="addToCart('${i.name}',${i.price})"><i class="fa-solid fa-plus"></i></button>
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+loadFeatured();
+</script>
+</body>
+</html>
