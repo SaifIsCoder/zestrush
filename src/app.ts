@@ -3,7 +3,6 @@ import cors from "cors";
 import pinoHttp from "pino-http";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import router from "./routes";
 import adminRouter from "./routes/admin";
 import { logger } from "./lib/logger";
@@ -30,10 +29,7 @@ app.use("/api", router);
 app.use("/admin/api", adminRouter);
 
 // Serve the ZestRush static site from /public
-const here =
-  typeof __dirname !== "undefined"
-    ? __dirname
-    : path.dirname(fileURLToPath(import.meta.url));
+const here = __dirname;
 const publicCandidates = [
   path.resolve(here, "..", "public"),
   path.resolve(process.cwd(), "public"),

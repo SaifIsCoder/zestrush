@@ -2,12 +2,12 @@
   "name": "zestrush-fixed",
   "version": "0.0.0",
   "private": true,
-  "type": "module",
+  "type": "commonjs",
   "scripts": {
     "dev": "set NODE_ENV=development&& npm run start",
-    "build": "tsc -p tsconfig.json --noEmit",
+    "build": "tsc -p tsconfig.json",
     "start": "node --enable-source-maps ./dist/index.js",
-    "vercel-build": "npm run build",
+    "vercel-build": "npm run typecheck",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
