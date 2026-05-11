@@ -57,7 +57,10 @@
 </div>
 
 <script>
-const ADMIN_API_BASE = '/admin/api/';
+const LOCAL_API_ORIGIN = (
+  window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost'
+) ? `${window.location.protocol}//${window.location.hostname}:3000` : '';
+const ADMIN_API_BASE = `${LOCAL_API_ORIGIN}/admin/api/`;
 
 function adminUrl(path) {
   return ADMIN_API_BASE + path.replace(/^\/+/, '');
@@ -65,7 +68,7 @@ function adminUrl(path) {
 
 // Redirect if already logged in
 if (localStorage.getItem('zr_admin_token')) {
-  fetch(adminUrl('api/me'), { headers: { Authorization: 'Bearer ' + localStorage.getItem('zr_admin_token') } })
+  fetch(adminUrl('me'), { headers: { Authorization: 'Bearer ' + localStorage.getItem('zr_admin_token') } })
     .then(r => { if (r.ok) window.location.href = 'index.html'; })
     .catch(() => {});
 }
@@ -88,7 +91,7 @@ async function doLogin(e) {
   btn.disabled = true;
   btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Signing in...';
   try {
-    const res  = await fetch(adminUrl('api/login'), {
+    const res  = await fetch(adminUrl('login'), {
       method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ email, password }),
     });

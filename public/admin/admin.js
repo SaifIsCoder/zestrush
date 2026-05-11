@@ -2,7 +2,10 @@
    ZESTRUSH ADMIN — admin.js
    ═══════════════════════════════════════════════ */
 
-const ADMIN_API_BASE = '/admin/api/';
+const LOCAL_API_ORIGIN = (
+  window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost'
+) ? `${window.location.protocol}//${window.location.hostname}:3000` : '';
+const ADMIN_API_BASE = `${LOCAL_API_ORIGIN}/admin/api/`;
 const adminUrl = (path) => ADMIN_API_BASE + path.replace(/^\/+/, '');
 
 const ADMIN = {
@@ -11,7 +14,7 @@ const ADMIN = {
 
   // ── Core API helper ──────────────────────────
   async api(path, opts = {}) {
-    const res = await fetch(adminUrl('api' + path), {
+    const res = await fetch(adminUrl(path), {
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer ' + ADMIN.token,

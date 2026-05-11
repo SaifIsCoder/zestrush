@@ -27,6 +27,8 @@ app.use("/api", router);
 
 // Admin API (separate from frontend API, protected separately)
 app.use("/admin/api", adminRouter);
+// Backward-compat route for stale cached admin frontend requests that still hit /admin/api/api/*
+app.use("/admin/api/api", adminRouter);
 
 // Serve the ZestRush static site from /public
 const here = __dirname;
